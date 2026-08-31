@@ -1,0 +1,90 @@
+import { DataTypes, Model, Optional } from 'sequelize';
+import { sequelize } from '../config/database';
+
+export enum SupplyRequestStatus {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  DISPATCHED = 'DISPATCHED',
+  DELIVERED = 'DELIVERED',
+  CANCELLED = 'CANCELLED',
+}
+
+export interface SupplyRequestAttributes {
+  id: number;
+  clinicId: number;
+  medicationId: number;
+  warehouseId: number;
+  requestedById: number;
+  quantity: number;
+  status: SupplyRequestStatus;
+  notes: string | null;
+  isActive: boolean;
+}
+
+export interface SupplyRequestCreationAttributes extends Optional<
+  SupplyRequestAttributes,
+  'id' | 'status' | 'notes' | 'isActive'
+> {}
+
+export class SupplyRequest
+  extends Model<SupplyRequestAttributes, SupplyRequestCreationAttributes>
+  implements SupplyRequestAttributes
+{
+  public id!: number;
+  public clinicId!: number;
+  public medicationId!: number;
+  public warehouseId!: number;
+  public requestedById!: number;
+  public quantity!: number;
+  public status!: SupplyRequestStatus;
+  public notes!: string | null;
+  public isActive!: boolean;
+  public readonly createdAt!: Date;
+  public readonly updatedAt!: Date;
+}
+
+SupplyRequest.init(
+  {
+    id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+    clinicId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      field: 'clinic_id',
+      references: { model: 'clinics', key: 'id' },
+    },
+    medicationId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      field: 'medication_id',
+      references: { model: 'medications', key: 'id' },
+    },
+    warehouseId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      field: 'warehouse_id',
+      references: { model: 'warehouses', key: 'id' },
+    },
+    requestedById: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      field: 'requested_by_id',
+      references: { model: 'users', key: 'id' },
+    },
+    quantity: { type: DataTypes.INTEGER, allowNull: false, validate: { min: 1 } },
+    status: {
+      type: DataTypes.ENUM(...Object.values(SupplyRequestStatus)),
+      allowNull: false,
+      defaultValue: SupplyRequestStatus.PENDING,
+    },
+    notes: { type: DataTypes.TEXT, allowNull: true },
+    isActive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'is_active' },
+  },
+  {
+    sequelize,
+    modelName: 'SupplyRequest',
+    tableName: 'supply_requests',
+    timestamps: true,
+  },
+);
+
+export default SupplyRequest;

@@ -1,70 +1,55 @@
-import {
-  CreationOptional,
-  DataTypes,
-  InferAttributes,
-  InferCreationAttributes,
-  Model,
-  NonAttribute,
-} from 'sequelize';
+import { DataTypes, Model, Optional } from 'sequelize';
 import { sequelize } from '../config/database';
-import type { Resource } from './Resource';
 
 export enum Role {
   ADMIN = 'ADMIN',
-  USER = 'USER',
+  REQUEST_MANAGER = 'REQUEST_MANAGER',
 }
 
-export class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
-  declare id: CreationOptional<string>;
-  declare name: string;
-  declare email: string;
-  declare password: string;
-  declare role: CreationOptional<Role>;
-  declare isActive: CreationOptional<boolean>;
-  declare createdAt: CreationOptional<Date>;
-  declare updatedAt: CreationOptional<Date>;
-  declare resources?: NonAttribute<Resource[]>;
+export interface UserAttributes {
+  id: number;
+  name: string;
+  email: string;
+  password: string;
+  role: Role;
+  isActive: boolean;
+}
+
+export interface UserCreationAttributes
+  extends Optional<UserAttributes, 'id' | 'role' | 'isActive'> {}
+
+export class User extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
+  public id!: number;
+  public name!: string;
+  public email!: string;
+  public password!: string;
+  public role!: Role;
+  public isActive!: boolean;
+  public readonly createdAt!: Date;
+  public readonly updatedAt!: Date;
 }
 
 User.init(
   {
-    id: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
-      primaryKey: true,
-    },
-    name: {
-      type: DataTypes.STRING(100),
-      allowNull: false,
-    },
-    email: {
-      type: DataTypes.STRING(150),
-      allowNull: false,
-      unique: true,
-      validate: { isEmail: true },
-    },
-    password: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
+    id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+    name: { type: DataTypes.STRING(100), allowNull: false },
+    email: { type: DataTypes.STRING(150), allowNull: false, unique: true, validate: { isEmail: true } },
+    password: { type: DataTypes.STRING, allowNull: false },
     role: {
       type: DataTypes.ENUM(...Object.values(Role)),
       allowNull: false,
-      defaultValue: Role.USER,
+      defaultValue: Role.REQUEST_MANAGER,
     },
-    isActive: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: true,
-    },
-    createdAt: DataTypes.DATE,
-    updatedAt: DataTypes.DATE,
+    isActive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'is_active' },
   },
   {
     sequelize,
-    tableName: 'users',
     modelName: 'User',
+    tableName: 'users',
+    timestamps: true,
     defaultScope: { attributes: { exclude: ['password'] } },
     scopes: { withPassword: { attributes: { include: ['password'] } } },
   },
 );
+
+export default User;

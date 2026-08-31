@@ -6,11 +6,11 @@ export class UserRepository {
     return model.findOne({ where: { email } });
   }
 
-  findById(id: string): Promise<User | null> {
+  findById(id: number): Promise<User | null> {
     return User.findByPk(id);
   }
 
-  create(data: Pick<User, 'name' | 'email' | 'password'>): Promise<User> {
+  create(data: Pick<User, 'name' | 'email' | 'password' | 'role'>): Promise<User> {
     return User.create(data);
   }
 
@@ -26,8 +26,8 @@ export class UserRepository {
     return user.update({ role });
   }
 
-  async delete(user: User): Promise<void> {
-    await user.destroy();
+  async deactivate(user: User): Promise<void> {
+    await user.update({ isActive: false });
   }
 }
 
