@@ -18,6 +18,7 @@ export interface UserAttributes {
 export interface UserCreationAttributes
   extends Optional<UserAttributes, 'id' | 'role' | 'isActive'> {}
 
+/** Sequelize model for authenticated users and role-based access. */
 export class User extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
   public id!: number;
   public name!: string;
@@ -49,6 +50,10 @@ User.init(
     timestamps: true,
     defaultScope: { attributes: { exclude: ['password'] } },
     scopes: { withPassword: { attributes: { include: ['password'] } } },
+    indexes: [
+      { fields: ['role'] },
+      { fields: ['is_active'] },
+    ],
   },
 );
 

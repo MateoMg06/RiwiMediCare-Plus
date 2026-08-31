@@ -12,6 +12,7 @@ export interface MedicationAttributes {
 export interface MedicationCreationAttributes
   extends Optional<MedicationAttributes, 'id' | 'description' | 'isActive'> {}
 
+/** Sequelize model for the medication catalog. */
 export class Medication
   extends Model<MedicationAttributes, MedicationCreationAttributes>
   implements MedicationAttributes
@@ -38,6 +39,10 @@ Medication.init(
     modelName: 'Medication',
     tableName: 'medications',
     timestamps: true,
+    indexes: [
+      { fields: ['name'] },
+      { fields: ['is_active'] },
+    ],
   },
 );
 

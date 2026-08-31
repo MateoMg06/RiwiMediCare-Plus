@@ -26,6 +26,7 @@ export interface SupplyRequestCreationAttributes extends Optional<
   'id' | 'status' | 'notes' | 'isActive'
 > {}
 
+/** Sequelize model for a clinic's medication supply request. */
 export class SupplyRequest
   extends Model<SupplyRequestAttributes, SupplyRequestCreationAttributes>
   implements SupplyRequestAttributes
@@ -84,6 +85,14 @@ SupplyRequest.init(
     modelName: 'SupplyRequest',
     tableName: 'supply_requests',
     timestamps: true,
+    indexes: [
+      { fields: ['clinic_id'] },
+      { fields: ['medication_id'] },
+      { fields: ['warehouse_id'] },
+      { fields: ['requested_by_id'] },
+      { fields: ['status'] },
+      { fields: ['is_active'] },
+    ],
   },
 );
 

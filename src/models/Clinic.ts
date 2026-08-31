@@ -17,6 +17,7 @@ export interface ClinicCreationAttributes extends Optional<
   'id' | 'responsibleEmail' | 'responsiblePhone' | 'address' | 'isActive'
 > {}
 
+/** Sequelize model for clinics and their single responsible contact profile. */
 export class Clinic extends Model<ClinicAttributes, ClinicCreationAttributes> implements ClinicAttributes {
   public id!: number;
   public name!: string;
@@ -36,7 +37,12 @@ Clinic.init(
     name: { type: DataTypes.STRING(120), allowNull: false },
     nit: { type: DataTypes.STRING(30), allowNull: false, unique: true },
     responsibleName: { type: DataTypes.STRING(120), allowNull: false, field: 'responsible_name' },
-    responsibleEmail: { type: DataTypes.STRING(150), allowNull: true, field: 'responsible_email' },
+    responsibleEmail: {
+      type: DataTypes.STRING(150),
+      allowNull: true,
+      field: 'responsible_email',
+      validate: { isEmail: true },
+    },
     responsiblePhone: { type: DataTypes.STRING(30), allowNull: true, field: 'responsible_phone' },
     address: { type: DataTypes.STRING(200), allowNull: true },
     isActive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'is_active' },
@@ -46,7 +52,9 @@ Clinic.init(
     modelName: 'Clinic',
     tableName: 'clinics',
     timestamps: true,
-    indexes: [{ unique: true, fields: ['nit'] }],
+    indexes: [
+      { fields: ['is_active'] },
+    ],
   },
 );
 

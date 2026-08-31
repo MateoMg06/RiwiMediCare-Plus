@@ -12,6 +12,7 @@ export interface InventoryAttributes {
 export interface InventoryCreationAttributes
   extends Optional<InventoryAttributes, 'id' | 'isActive'> {}
 
+/** Sequelize model for the stock of one medication in one warehouse. */
 export class Inventory
   extends Model<InventoryAttributes, InventoryCreationAttributes>
   implements InventoryAttributes
@@ -48,7 +49,12 @@ Inventory.init(
     modelName: 'Inventory',
     tableName: 'inventories',
     timestamps: true,
-    indexes: [{ unique: true, fields: ['warehouse_id', 'medication_id'] }],
+    indexes: [
+      { unique: true, fields: ['warehouse_id', 'medication_id'] },
+      { fields: ['warehouse_id'] },
+      { fields: ['medication_id'] },
+      { fields: ['is_active'] },
+    ],
   },
 );
 

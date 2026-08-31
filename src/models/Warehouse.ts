@@ -11,6 +11,7 @@ export interface WarehouseAttributes {
 export interface WarehouseCreationAttributes
   extends Optional<WarehouseAttributes, 'id' | 'isActive'> {}
 
+/** Sequelize model for medication storage locations. */
 export class Warehouse
   extends Model<WarehouseAttributes, WarehouseCreationAttributes>
   implements WarehouseAttributes
@@ -35,6 +36,9 @@ Warehouse.init(
     modelName: 'Warehouse',
     tableName: 'warehouses',
     timestamps: true,
+    indexes: [
+      { fields: ['is_active'] },
+    ],
   },
 );
 
