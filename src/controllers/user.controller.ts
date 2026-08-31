@@ -1,8 +1,10 @@
+/** Thin HTTP handlers for administrator-managed user operations. */
 import { NextFunction, Request, Response } from 'express';
 import { Role } from '../models/User';
 import { getAuthenticatedUser } from '../middlewares/auth.middleware';
 import userService from '../services/user.service';
 
+/** Returns a paginated list of active users. */
 export const listUsers = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const page = Number(req.query.page) || 1;
@@ -14,6 +16,7 @@ export const listUsers = async (req: Request, res: Response, next: NextFunction)
   }
 };
 
+/** Changes the role assigned to an active user. */
 export const updateUserRole = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const id = parseInt(req.params.id as string, 10);
@@ -25,6 +28,7 @@ export const updateUserRole = async (req: Request, res: Response, next: NextFunc
   }
 };
 
+/** Soft-deletes a user account. */
 export const deleteUser = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const id = parseInt(req.params.id as string, 10);

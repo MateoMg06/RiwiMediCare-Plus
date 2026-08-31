@@ -1,3 +1,8 @@
+/**
+ * Inventory routes.
+ *
+ * Provides paginated stock reads and administrator-only stock maintenance.
+ */
 import { Router } from 'express';
 import {
   createInventory,
@@ -16,6 +21,7 @@ import {
 } from '../middlewares/validation.middleware';
 import { Role } from '../models/User';
 
+/** Router mounted at `/inventories`. */
 const inventoryRouter = Router();
 
 /**

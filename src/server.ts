@@ -13,6 +13,7 @@ import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import './models';
 import { apiRouter } from './routes';
 
+/** Configured Express application exported separately from the network listener. */
 const app = express();
 
 app.disable('x-powered-by');

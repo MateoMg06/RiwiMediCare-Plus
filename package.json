@@ -2,7 +2,7 @@
   "name": "riwimedicare-plus-api",
   "version": "1.0.0",
   "private": true,
-  "description": "API REST para solicitudes de abastecimiento de RiwiMediCare Plus.",
+  "description": "REST API for RiwiMediCare Plus medication supply requests.",
   "main": "dist/src/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",

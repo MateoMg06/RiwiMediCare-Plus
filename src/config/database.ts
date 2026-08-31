@@ -1,6 +1,8 @@
+/** Shared Sequelize connection configured for PostgreSQL. */
 import { Sequelize } from 'sequelize';
 import { env } from './env';
 
+/** Application-wide Sequelize instance used by models and transactions. */
 export const sequelize = new Sequelize(
   env.POSTGRES_DB,
   env.POSTGRES_USER,

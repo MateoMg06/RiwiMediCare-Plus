@@ -1,3 +1,8 @@
+/**
+ * Supply request routes.
+ *
+ * Provides request history, stock-reserving creation, and lifecycle operations.
+ */
 import { Router } from 'express';
 import {
   createSupplyRequest,
@@ -21,6 +26,7 @@ import {
 } from '../middlewares/validation.middleware';
 import { Role } from '../models/User';
 
+/** Router mounted at `/supply-requests`. */
 const supplyRequestRouter = Router();
 
 /**

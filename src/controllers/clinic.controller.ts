@@ -1,7 +1,9 @@
+/** Thin HTTP handlers for clinic catalog operations. */
 import { NextFunction, Request, Response } from 'express';
 import { CreateClinicDto, UpdateClinicDto } from '../dto/clinic.dto';
 import clinicService from '../services/clinic.service';
 
+/** Creates a clinic from a validated request body. */
 export const createClinic = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const clinic = await clinicService.create(req.body as CreateClinicDto);
@@ -11,6 +13,7 @@ export const createClinic = async (req: Request, res: Response, next: NextFuncti
   }
 };
 
+/** Returns all active clinics. */
 export const listClinics = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     res.status(200).json({ success: true, data: await clinicService.list() });
@@ -19,6 +22,7 @@ export const listClinics = async (_req: Request, res: Response, next: NextFuncti
   }
 };
 
+/** Returns one active clinic by its numeric identifier. */
 export const getClinic = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const id = parseInt(req.params.id as string, 10);
@@ -28,6 +32,7 @@ export const getClinic = async (req: Request, res: Response, next: NextFunction)
   }
 };
 
+/** Applies a partial update to an active clinic. */
 export const updateClinic = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const id = parseInt(req.params.id as string, 10);
@@ -38,6 +43,7 @@ export const updateClinic = async (req: Request, res: Response, next: NextFuncti
   }
 };
 
+/** Soft-deletes an active clinic. */
 export const deleteClinic = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const id = parseInt(req.params.id as string, 10);

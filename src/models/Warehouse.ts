@@ -1,6 +1,8 @@
+/** Sequelize definition for medication storage locations. */
 import { DataTypes, Model, Optional } from 'sequelize';
 import { sequelize } from '../config/database';
 
+/** Persistent columns represented by the Warehouse model. */
 export interface WarehouseAttributes {
   id: number;
   name: string;
@@ -8,6 +10,7 @@ export interface WarehouseAttributes {
   isActive: boolean;
 }
 
+/** Warehouse fields whose defaults allow them to be omitted during creation. */
 export interface WarehouseCreationAttributes
   extends Optional<WarehouseAttributes, 'id' | 'isActive'> {}
 

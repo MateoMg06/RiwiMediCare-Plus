@@ -7,6 +7,7 @@ class errorhandler extends Error {
   public code: string;
   public details?: unknown;
 
+  /** Creates a controlled error with an HTTP status and stable API code. */
   constructor(estado: number, message: string, code = 'APP_ERROR', details?: unknown) {
     super(message);
     this.name = 'errorhandler';

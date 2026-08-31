@@ -1,6 +1,8 @@
+/** Sequelize definition for the normalized medication catalog. */
 import { DataTypes, Model, Optional } from 'sequelize';
 import { sequelize } from '../config/database';
 
+/** Persistent columns represented by the Medication model. */
 export interface MedicationAttributes {
   id: number;
   name: string;
@@ -9,6 +11,7 @@ export interface MedicationAttributes {
   isActive: boolean;
 }
 
+/** Medication fields whose defaults or nullability allow them to be omitted. */
 export interface MedicationCreationAttributes
   extends Optional<MedicationAttributes, 'id' | 'description' | 'isActive'> {}
 

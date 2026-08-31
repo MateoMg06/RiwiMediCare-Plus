@@ -1,3 +1,8 @@
+/**
+ * Warehouse routes.
+ *
+ * Exposes authenticated reads and administrator-only catalog mutations.
+ */
 import { Router } from 'express';
 import {
   createWarehouse,
@@ -11,6 +16,7 @@ import { authorize } from '../middlewares/role.middleware';
 import { validateId, validateWarehouse } from '../middlewares/validation.middleware';
 import { Role } from '../models/User';
 
+/** Router mounted at `/warehouses`. */
 const warehouseRouter = Router();
 
 /**

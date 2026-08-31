@@ -1,6 +1,8 @@
+/** Sequelize definition for clinics that receive medication supplies. */
 import { DataTypes, Model, Optional } from 'sequelize';
 import { sequelize } from '../config/database';
 
+/** Persistent columns represented by the Clinic model. */
 export interface ClinicAttributes {
   id: number;
   name: string;
@@ -12,6 +14,7 @@ export interface ClinicAttributes {
   isActive: boolean;
 }
 
+/** Clinic fields whose defaults or nullability allow them to be omitted. */
 export interface ClinicCreationAttributes extends Optional<
   ClinicAttributes,
   'id' | 'responsibleEmail' | 'responsiblePhone' | 'address' | 'isActive'

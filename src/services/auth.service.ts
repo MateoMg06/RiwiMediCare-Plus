@@ -1,3 +1,4 @@
+/** Authentication business rules and JWT session creation. */
 import errorhandler from '../error/errorHandler';
 import { LoginDto, RegisterDto } from '../dto/auth.dto';
 import { Role, User } from '../models/User';
@@ -5,6 +6,7 @@ import { userRepository } from '../repositories/user.repository';
 import { createAccessToken } from '../utils/jwt';
 import { comparePassword, hashPassword } from '../utils/password';
 
+/** Removes credential data before a user is returned by the API. */
 const toPublicUser = (user: User) => ({
   id: user.id,
   name: user.name,
@@ -17,6 +19,7 @@ const toPublicUser = (user: User) => ({
 
 /** Handles registration, credentials, and JWT issuance. */
 export class AuthService {
+  /** Registers a unique email after hashing the submitted password. */
   async register(input: RegisterDto) {
     const existing = await userRepository.findByEmail(input.email);
     if (existing) throw new errorhandler(409, 'El correo ya está registrado', 'EMAIL_IN_USE');
@@ -26,6 +29,7 @@ export class AuthService {
     return this.buildSession(user);
   }
 
+  /** Validates active-user credentials and creates a session. */
   async login(input: LoginDto) {
     const user = await userRepository.findByEmail(input.email, true);
     if (!user || !(await comparePassword(input.password, user.password))) {
@@ -36,17 +40,20 @@ export class AuthService {
     return this.buildSession(user);
   }
 
+  /** Returns the public profile for an active user identifier. */
   async me(id: number) {
     const user = await userRepository.findById(id);
     if (!user) throw new errorhandler(404, 'Usuario no encontrado', 'USER_NOT_FOUND');
     return toPublicUser(user);
   }
 
+  /** Builds the public user and signed access-token response. */
   private buildSession(user: User) {
     const token = createAccessToken({ id: user.id, email: user.email, role: user.role as Role });
     return { user: toPublicUser(user), token };
   }
 }
 
+/** Shared authentication service instance. */
 export const authService = new AuthService();
 export default authService;

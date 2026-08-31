@@ -1,8 +1,10 @@
+/** Thin HTTP handlers for authentication and profile endpoints. */
 import { NextFunction, Request, Response } from 'express';
 import { LoginDto, RegisterDto } from '../dto/auth.dto';
 import { getAuthenticatedUser } from '../middlewares/auth.middleware';
 import authService from '../services/auth.service';
 
+/** Registers a user and returns the new JWT session. */
 export const register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const session = await authService.register(req.body as RegisterDto);
@@ -12,6 +14,7 @@ export const register = async (req: Request, res: Response, next: NextFunction):
   }
 };
 
+/** Authenticates credentials and returns a JWT session. */
 export const login = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const session = await authService.login(req.body as LoginDto);
@@ -21,6 +24,7 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
   }
 };
 
+/** Returns the public profile of the authenticated user. */
 export const getProfile = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const user = await authService.me(getAuthenticatedUser(req).id);

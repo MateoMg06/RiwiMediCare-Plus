@@ -1,11 +1,14 @@
+/** Sequelize definition for authenticated application users. */
 import { DataTypes, Model, Optional } from 'sequelize';
 import { sequelize } from '../config/database';
 
+/** Roles used by the authorization middleware. */
 export enum Role {
   ADMIN = 'ADMIN',
   REQUEST_MANAGER = 'REQUEST_MANAGER',
 }
 
+/** Persistent columns represented by the User model. */
 export interface UserAttributes {
   id: number;
   name: string;
@@ -15,6 +18,7 @@ export interface UserAttributes {
   isActive: boolean;
 }
 
+/** User fields whose defaults allow them to be omitted during creation. */
 export interface UserCreationAttributes
   extends Optional<UserAttributes, 'id' | 'role' | 'isActive'> {}
 

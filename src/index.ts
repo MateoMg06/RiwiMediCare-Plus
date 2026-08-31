@@ -6,6 +6,7 @@ import app from './server';
 import { sequelize } from './config/database';
 import { env } from './config/env';
 
+/** Verifies persistence, synchronizes models when enabled, and starts Express. */
 const start = async (): Promise<void> => {
   try {
     await sequelize.authenticate();

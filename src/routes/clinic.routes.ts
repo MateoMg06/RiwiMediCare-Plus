@@ -1,3 +1,8 @@
+/**
+ * Clinic routes.
+ *
+ * Exposes authenticated reads and administrator-only catalog mutations.
+ */
 import { Router } from 'express';
 import {
   createClinic,
@@ -11,6 +16,7 @@ import { authorize } from '../middlewares/role.middleware';
 import { validateClinic, validateId } from '../middlewares/validation.middleware';
 import { Role } from '../models/User';
 
+/** Router mounted at `/clinics`. */
 const clinicRouter = Router();
 
 /**

@@ -1,3 +1,4 @@
+/** Thin HTTP handler for administrator-provided JSON seed files. */
 import { NextFunction, Request, Response } from 'express';
 import seedService from '../services/seed.service';
 

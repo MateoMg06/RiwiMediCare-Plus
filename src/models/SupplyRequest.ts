@@ -1,6 +1,8 @@
+/** Sequelize definition for transactional medication supply requests. */
 import { DataTypes, Model, Optional } from 'sequelize';
 import { sequelize } from '../config/database';
 
+/** Supported states in the supply request lifecycle. */
 export enum SupplyRequestStatus {
   PENDING = 'PENDING',
   APPROVED = 'APPROVED',
@@ -9,6 +11,7 @@ export enum SupplyRequestStatus {
   CANCELLED = 'CANCELLED',
 }
 
+/** Persistent columns represented by the SupplyRequest model. */
 export interface SupplyRequestAttributes {
   id: number;
   clinicId: number;
@@ -21,6 +24,7 @@ export interface SupplyRequestAttributes {
   isActive: boolean;
 }
 
+/** Supply request fields whose defaults or nullability allow them to be omitted. */
 export interface SupplyRequestCreationAttributes extends Optional<
   SupplyRequestAttributes,
   'id' | 'status' | 'notes' | 'isActive'

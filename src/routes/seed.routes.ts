@@ -1,3 +1,8 @@
+/**
+ * Seed upload route.
+ *
+ * Allows administrators to import supported catalog data from a JSON file.
+ */
 import { Router } from 'express';
 import { uploadSeed } from '../controllers/seed.controller';
 import { authenticate } from '../middlewares/auth.middleware';
@@ -5,6 +10,7 @@ import { authorize } from '../middlewares/role.middleware';
 import { uploadSeedFile } from '../middlewares/upload.middleware';
 import { Role } from '../models/User';
 
+/** Router mounted at `/seed`. */
 const seedRouter = Router();
 
 /**

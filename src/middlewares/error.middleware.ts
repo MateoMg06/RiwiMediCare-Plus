@@ -1,3 +1,4 @@
+/** Central translation of application and infrastructure errors to HTTP responses. */
 import { ErrorRequestHandler, RequestHandler } from 'express';
 import {
   BaseError,
@@ -9,10 +10,12 @@ import { MulterError } from 'multer';
 import { env } from '../config/env';
 import errorhandler from '../error/errorHandler';
 
+/** Converts unmatched routes into the same structured error flow as domain failures. */
 export const notFoundHandler: RequestHandler = (req, _res, next) => {
   next(new errorhandler(404, `Ruta ${req.method} ${req.originalUrl} no encontrada`, 'ROUTE_NOT_FOUND'));
 };
 
+/** Returns uniform JSON errors without exposing production implementation details. */
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next): void => {
   if (error instanceof errorhandler) {
     res.status(error.estado).json({

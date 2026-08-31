@@ -1,15 +1,21 @@
+/** Direct validation and normalization middleware for body, path, and query data. */
 import { NextFunction, Request, Response } from 'express';
 import errorhandler from '../error/errorHandler';
 import { SupplyRequestStatus } from '../models/SupplyRequest';
 import { Role } from '../models/User';
 
+/** Basic email structure used by account and responsible-contact validation. */
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Creates a uniform validation error. */
 const fail = (message: string): errorhandler => new errorhandler(400, message, 'VALIDATION_ERROR');
+/** Checks text type and minimum trimmed length. */
 const isText = (value: unknown, min = 1): value is string =>
   typeof value === 'string' && value.trim().length >= min;
+/** Checks values that must represent positive integer identifiers. */
 const isPositiveInteger = (value: unknown): boolean =>
   Number.isInteger(Number(value)) && Number(value) > 0;
 
+/** Rejects missing required fields, unknown fields, and empty PATCH bodies. */
 const validateBodyFields = (
   req: Request,
   next: NextFunction,
@@ -38,17 +44,20 @@ const validateBodyFields = (
   return true;
 };
 
+/** Trims optional text fields while preserving null and undefined values. */
 const normalizeOptionalText = (req: Request, fields: string[]): void => {
   fields.forEach((field) => {
     if (typeof req.body[field] === 'string') req.body[field] = req.body[field].trim();
   });
 };
 
+/** Validates the conventional `id` path parameter. */
 export const validateId = (req: Request, _res: Response, next: NextFunction): void => {
   if (!isPositiveInteger(req.params.id)) return next(fail('El id debe ser un entero positivo'));
   next();
 };
 
+/** Validates the clinic identifier used by history routes. */
 export const validateClinicId = (req: Request, _res: Response, next: NextFunction): void => {
   if (!isPositiveInteger(req.params.clinicId)) {
     return next(fail('clinicId debe ser un entero positivo'));
@@ -56,6 +65,7 @@ export const validateClinicId = (req: Request, _res: Response, next: NextFunctio
   next();
 };
 
+/** Validates positive page and limit query values. */
 export const validatePaginationQuery = (req: Request, _res: Response, next: NextFunction): void => {
   for (const field of ['page', 'limit']) {
     const value = req.query[field];
@@ -66,6 +76,7 @@ export const validatePaginationQuery = (req: Request, _res: Response, next: Next
   next();
 };
 
+/** Validates and normalizes a user-registration body. */
 export const validateRegister = (req: Request, _res: Response, next: NextFunction): void => {
   if (!validateBodyFields(req, next, ['name', 'email', 'password', 'role'], ['name', 'email', 'password', 'role'])) return;
   const { name, email, password, role } = req.body;
@@ -80,6 +91,7 @@ export const validateRegister = (req: Request, _res: Response, next: NextFunctio
   next();
 };
 
+/** Validates and normalizes login credentials. */
 export const validateLogin = (req: Request, _res: Response, next: NextFunction): void => {
   if (!validateBodyFields(req, next, ['email', 'password'], ['email', 'password'])) return;
   const { email, password } = req.body;
@@ -90,12 +102,14 @@ export const validateLogin = (req: Request, _res: Response, next: NextFunction):
   next();
 };
 
+/** Validates a supported role-change body. */
 export const validateRole = (req: Request, _res: Response, next: NextFunction): void => {
   if (!validateBodyFields(req, next, ['role'], ['role'])) return;
   if (!Object.values(Role).includes(req.body.role)) return next(fail('El rol no es válido'));
   next();
 };
 
+/** Validates and normalizes clinic create or update data. */
 export const validateClinic = (req: Request, _res: Response, next: NextFunction): void => {
   const allowed = ['name', 'nit', 'responsibleName', 'responsibleEmail', 'responsiblePhone', 'address'];
   const required = req.method === 'PATCH' ? [] : ['name', 'nit', 'responsibleName'];
@@ -115,6 +129,7 @@ export const validateClinic = (req: Request, _res: Response, next: NextFunction)
   next();
 };
 
+/** Validates and normalizes warehouse create or update data. */
 export const validateWarehouse = (req: Request, _res: Response, next: NextFunction): void => {
   const required = req.method === 'PATCH' ? [] : ['name', 'location'];
   if (!validateBodyFields(req, next, ['name', 'location'], required)) return;
@@ -124,6 +139,7 @@ export const validateWarehouse = (req: Request, _res: Response, next: NextFuncti
   next();
 };
 
+/** Validates and normalizes medication create or update data. */
 export const validateMedication = (req: Request, _res: Response, next: NextFunction): void => {
   const required = req.method === 'PATCH' ? [] : ['name', 'code'];
   if (!validateBodyFields(req, next, ['name', 'code', 'description'], required)) return;
@@ -135,6 +151,7 @@ export const validateMedication = (req: Request, _res: Response, next: NextFunct
   next();
 };
 
+/** Validates inventory creation or quantity updates. */
 export const validateInventory = (req: Request, _res: Response, next: NextFunction): void => {
   const update = req.method === 'PATCH';
   const required = update ? ['quantity'] : ['warehouseId', 'medicationId', 'quantity'];
@@ -147,6 +164,7 @@ export const validateInventory = (req: Request, _res: Response, next: NextFuncti
   next();
 };
 
+/** Validates inventory relation filters. */
 export const validateInventoryQuery = (req: Request, _res: Response, next: NextFunction): void => {
   for (const field of ['warehouseId', 'medicationId']) {
     if (req.query[field] !== undefined && !isPositiveInteger(req.query[field])) return next(fail(`${field} debe ser un entero positivo`));
@@ -154,6 +172,7 @@ export const validateInventoryQuery = (req: Request, _res: Response, next: NextF
   next();
 };
 
+/** Validates supply request creation or pending-request updates. */
 export const validateSupplyRequest = (req: Request, _res: Response, next: NextFunction): void => {
   const update = req.method === 'PATCH';
   const allowed = update
@@ -172,12 +191,14 @@ export const validateSupplyRequest = (req: Request, _res: Response, next: NextFu
   next();
 };
 
+/** Validates a supply request lifecycle status body. */
 export const validateSupplyRequestStatus = (req: Request, _res: Response, next: NextFunction): void => {
   if (!validateBodyFields(req, next, ['status'], ['status'])) return;
   if (!Object.values(SupplyRequestStatus).includes(req.body.status)) return next(fail('El estado de la solicitud no es válido'));
   next();
 };
 
+/** Validates request-history status and relation filters. */
 export const validateSupplyRequestQuery = (req: Request, _res: Response, next: NextFunction): void => {
   if (req.query.status !== undefined && !Object.values(SupplyRequestStatus).includes(req.query.status as SupplyRequestStatus)) return next(fail('El filtro status no es válido'));
   for (const field of ['clinicId', 'medicationId', 'warehouseId']) {

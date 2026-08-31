@@ -1,3 +1,8 @@
+/**
+ * API route composition.
+ *
+ * Mounts every domain router under its public resource path.
+ */
 import { Router } from 'express';
 import { authRouter } from './auth.routes';
 import clinicRouter from './clinic.routes';
@@ -8,6 +13,7 @@ import supplyRequestRouter from './supply-request.routes';
 import { userRouter } from './user.routes';
 import warehouseRouter from './warehouse.routes';
 
+/** Main router mounted at the configured API prefix. */
 export const apiRouter = Router();
 
 apiRouter.use('/auth', authRouter);

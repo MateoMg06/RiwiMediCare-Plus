@@ -1,3 +1,8 @@
+/**
+ * User administration routes.
+ *
+ * Restricts user listing, role changes, and deactivation to administrators.
+ */
 import { Router } from 'express';
 import { deleteUser, listUsers, updateUserRole } from '../controllers/user.controller';
 import { authenticate } from '../middlewares/auth.middleware';
@@ -5,6 +10,7 @@ import { authorize } from '../middlewares/role.middleware';
 import { validateId, validatePaginationQuery, validateRole } from '../middlewares/validation.middleware';
 import { Role } from '../models/User';
 
+/** Router mounted at `/users`. */
 export const userRouter = Router();
 userRouter.use(authenticate, authorize(Role.ADMIN));
 

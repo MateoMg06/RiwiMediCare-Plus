@@ -1,6 +1,8 @@
+/** Sequelize definition for medication stock per warehouse. */
 import { DataTypes, Model, Optional } from 'sequelize';
 import { sequelize } from '../config/database';
 
+/** Persistent columns represented by the Inventory model. */
 export interface InventoryAttributes {
   id: number;
   warehouseId: number;
@@ -9,6 +11,7 @@ export interface InventoryAttributes {
   isActive: boolean;
 }
 
+/** Inventory fields whose defaults allow them to be omitted during creation. */
 export interface InventoryCreationAttributes
   extends Optional<InventoryAttributes, 'id' | 'isActive'> {}
 

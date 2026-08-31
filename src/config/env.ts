@@ -1,10 +1,13 @@
+/** Typed environment configuration with development-safe fallbacks. */
 import 'dotenv/config';
 
+/** Parses a finite number or returns the supplied fallback. */
 const numberValue = (value: string | undefined, fallback: number): number => {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 
+/** Centralized environment values consumed by infrastructure modules. */
 export const env = {
   NODE_ENV: process.env.NODE_ENV || 'development',
   PORT: numberValue(process.env.PORT, 3000),

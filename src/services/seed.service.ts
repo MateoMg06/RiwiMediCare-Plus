@@ -1,14 +1,19 @@
+/** Validation and normalization rules for administrator seed uploads. */
 import { SeedFileDto } from '../dto/seed.dto';
 import errorhandler from '../error/errorHandler';
 import { Role } from '../models/User';
 import seedRepository from '../repositories/seed.repository';
 import { hashPassword } from '../utils/password';
 
+/** Narrows an unknown value to a non-array object. */
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
+/** Checks whether an unknown value is a non-empty string. */
 const isString = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 
+/** Coordinates secure parsing, validation, normalization, and seed persistence. */
 export class SeedService {
+  /** Parses and imports an in-memory JSON upload as one database transaction. */
   async import(file?: Express.Multer.File) {
     if (!file) throw new errorhandler(400, 'Debes adjuntar un archivo en el campo file', 'FILE_REQUIRED');
     let data: unknown;
@@ -37,6 +42,7 @@ export class SeedService {
     }
   }
 
+  /** Validates every supported collection before any database write occurs. */
   private validate(seed: SeedFileDto): void {
     const collections = ['users', 'clinics', 'warehouses', 'medications', 'inventories'] as const;
     if (!collections.some((name) => Array.isArray(seed[name]) && seed[name]!.length > 0)) {
@@ -75,5 +81,6 @@ export class SeedService {
   }
 }
 
+/** Shared seed import service instance. */
 export const seedService = new SeedService();
 export default seedService;

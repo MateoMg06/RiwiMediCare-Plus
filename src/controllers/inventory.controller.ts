@@ -1,7 +1,9 @@
+/** Thin HTTP handlers for paginated inventory operations. */
 import { NextFunction, Request, Response } from 'express';
 import { CreateInventoryDto, InventoryQueryDto, UpdateInventoryDto } from '../dto/inventory.dto';
 import inventoryService from '../services/inventory.service';
 
+/** Converts validated query-string values into a typed inventory query. */
 const getQuery = (req: Request): InventoryQueryDto => ({
   page: Number(req.query.page) || 1,
   limit: Math.min(Number(req.query.limit) || 10, 100),
@@ -9,6 +11,7 @@ const getQuery = (req: Request): InventoryQueryDto => ({
   medicationId: req.query.medicationId ? Number(req.query.medicationId) : undefined,
 });
 
+/** Creates stock for a unique warehouse-medication pair. */
 export const createInventory = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const inventory = await inventoryService.create(req.body as CreateInventoryDto);
@@ -18,6 +21,7 @@ export const createInventory = async (req: Request, res: Response, next: NextFun
   }
 };
 
+/** Returns a filtered, paginated list of active inventory records. */
 export const listInventories = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     res.status(200).json({ success: true, ...(await inventoryService.list(getQuery(req))) });
@@ -26,6 +30,7 @@ export const listInventories = async (req: Request, res: Response, next: NextFun
   }
 };
 
+/** Returns one active inventory record by its numeric identifier. */
 export const getInventory = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const id = parseInt(req.params.id as string, 10);
@@ -35,6 +40,7 @@ export const getInventory = async (req: Request, res: Response, next: NextFuncti
   }
 };
 
+/** Updates the available quantity of an inventory record. */
 export const updateInventory = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const id = parseInt(req.params.id as string, 10);
@@ -45,6 +51,7 @@ export const updateInventory = async (req: Request, res: Response, next: NextFun
   }
 };
 
+/** Soft-deletes an active inventory record. */
 export const deleteInventory = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const id = parseInt(req.params.id as string, 10);

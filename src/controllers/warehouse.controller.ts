@@ -1,7 +1,9 @@
+/** Thin HTTP handlers for warehouse catalog operations. */
 import { NextFunction, Request, Response } from 'express';
 import { CreateWarehouseDto, UpdateWarehouseDto } from '../dto/warehouse.dto';
 import warehouseService from '../services/warehouse.service';
 
+/** Creates a warehouse from a validated request body. */
 export const createWarehouse = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const warehouse = await warehouseService.create(req.body as CreateWarehouseDto);
@@ -11,6 +13,7 @@ export const createWarehouse = async (req: Request, res: Response, next: NextFun
   }
 };
 
+/** Returns all active warehouses. */
 export const listWarehouses = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     res.status(200).json({ success: true, data: await warehouseService.list() });
@@ -19,6 +22,7 @@ export const listWarehouses = async (_req: Request, res: Response, next: NextFun
   }
 };
 
+/** Returns one active warehouse by its numeric identifier. */
 export const getWarehouse = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const id = parseInt(req.params.id as string, 10);
@@ -28,6 +32,7 @@ export const getWarehouse = async (req: Request, res: Response, next: NextFuncti
   }
 };
 
+/** Applies a partial update to an active warehouse. */
 export const updateWarehouse = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const id = parseInt(req.params.id as string, 10);
@@ -38,6 +43,7 @@ export const updateWarehouse = async (req: Request, res: Response, next: NextFun
   }
 };
 
+/** Soft-deletes an active warehouse. */
 export const deleteWarehouse = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const id = parseInt(req.params.id as string, 10);

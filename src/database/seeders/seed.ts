@@ -13,6 +13,7 @@ import { Clinic, Inventory, Medication, User, Warehouse } from '../../models';
 import { Role } from '../../models/User';
 import { hashPassword } from '../../utils/password';
 
+/** Creates idempotent development records for manual API verification. */
 async function seed(): Promise<void> {
   try {
     console.log('Iniciando sincronización de la base de datos...');
@@ -20,7 +21,7 @@ async function seed(): Promise<void> {
     await sequelize.sync({ alter: true });
     console.log('✓ Base de datos sincronizada');
 
-    // 1. CREATE USERS
+    // Create the accounts used to verify both authorization roles.
     console.log('\nCreando usuarios...');
     const [admin] = await User.scope('withPassword').findOrCreate({
       where: { email: env.ADMIN_EMAIL },
@@ -44,7 +45,7 @@ async function seed(): Promise<void> {
     });
     console.log(`✓ 2 usuarios disponibles (IDs: ${admin.id}, ${manager.id})`);
 
-    // 2. CREATE CLINICS
+    // Create clinics with atomic responsible-contact fields.
     console.log('\nCreando clínicas...');
     const [clinicNorth] = await Clinic.findOrCreate({
       where: { nit: '901001001-1' },
@@ -70,7 +71,7 @@ async function seed(): Promise<void> {
     });
     console.log(`✓ 2 clínicas disponibles (IDs: ${clinicNorth.id}, ${clinicCenter.id})`);
 
-    // 3. CREATE WAREHOUSES
+    // Create the warehouses referenced by initial stock records.
     console.log('\nCreando almacenes...');
     const [mainWarehouse] = await Warehouse.findOrCreate({
       where: { name: 'Almacén Central' },
@@ -82,7 +83,7 @@ async function seed(): Promise<void> {
     });
     console.log(`✓ 2 almacenes disponibles (IDs: ${mainWarehouse.id}, ${northWarehouse.id})`);
 
-    // 4. CREATE MEDICATIONS
+    // Create the normalized medication catalog.
     console.log('\nCreando medicamentos...');
     const [acetaminophen] = await Medication.findOrCreate({
       where: { code: 'MED-001' },
@@ -98,7 +99,7 @@ async function seed(): Promise<void> {
     });
     console.log('✓ 3 medicamentos disponibles');
 
-    // 5. CREATE INVENTORIES
+    // Create unique warehouse-medication stock pairs.
     console.log('\nCreando inventarios...');
     const inventories = [
       { warehouseId: mainWarehouse.id, medicationId: acetaminophen.id, quantity: 500 },

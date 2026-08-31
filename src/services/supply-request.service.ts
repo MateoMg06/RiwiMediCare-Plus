@@ -1,3 +1,4 @@
+/** Transactional business rules for medication supply requests. */
 import {
   CreateSupplyRequestDto,
   SupplyRequestQueryDto,
@@ -14,6 +15,7 @@ import { supplyRequestRepository } from '../repositories/supply-request.reposito
 import { warehouseRepository } from '../repositories/warehouse.repository';
 import { getPaginationMeta } from '../utils/pagination';
 
+/** Allowed next states for each point in the request lifecycle. */
 const transitions: Record<SupplyRequestStatus, SupplyRequestStatus[]> = {
   [SupplyRequestStatus.PENDING]: [SupplyRequestStatus.APPROVED, SupplyRequestStatus.CANCELLED],
   [SupplyRequestStatus.APPROVED]: [SupplyRequestStatus.DISPATCHED, SupplyRequestStatus.CANCELLED],
@@ -22,7 +24,9 @@ const transitions: Record<SupplyRequestStatus, SupplyRequestStatus[]> = {
   [SupplyRequestStatus.CANCELLED]: [],
 };
 
+/** Coordinates request history, inventory reservation, and lifecycle changes. */
 export class SupplyRequestService {
+  /** Creates a pending request and atomically reserves its required stock. */
   async create(input: CreateSupplyRequestDto, requestedById: number) {
     await this.assertReferences(input);
     const id = await supplyRequestRepository.runInTransaction(async (transaction) => {
@@ -44,11 +48,13 @@ export class SupplyRequestService {
     return this.getById(id);
   }
 
+  /** Returns filtered request history with pagination metadata. */
   async list(query: SupplyRequestQueryDto, activeOnly = false) {
     const { rows, count } = await supplyRequestRepository.findAll(query, activeOnly);
     return { data: rows, meta: getPaginationMeta(count, query.page, query.limit) };
   }
 
+  /** Returns request history for an existing clinic. */
   async historyByClinic(clinicId: number, query: SupplyRequestQueryDto) {
     if (!(await clinicRepository.findById(clinicId))) {
       throw new errorhandler(404, 'Clínica no encontrada', 'CLINIC_NOT_FOUND');
@@ -56,12 +62,14 @@ export class SupplyRequestService {
     return this.list({ ...query, clinicId });
   }
 
+  /** Returns one active request with its associated domain records. */
   async getById(id: number) {
     const request = await supplyRequestRepository.findById(id);
     if (!request) throw new errorhandler(404, 'Solicitud no encontrada', 'REQUEST_NOT_FOUND');
     return request;
   }
 
+  /** Updates a pending request and atomically adjusts its stock reservation. */
   async update(id: number, input: UpdateSupplyRequestDto) {
     await this.assertReferences(input);
     await supplyRequestRepository.runInTransaction(async (transaction) => {
@@ -115,6 +123,7 @@ export class SupplyRequestService {
     return this.getById(id);
   }
 
+  /** Applies an allowed state transition and restores stock on cancellation. */
   async updateStatus(id: number, status: SupplyRequestStatus) {
     await supplyRequestRepository.runInTransaction(async (transaction) => {
       const request = await this.getForUpdate(id, transaction);
@@ -133,6 +142,7 @@ export class SupplyRequestService {
     return this.getById(id);
   }
 
+  /** Soft-deletes a request and restores stock that has not been dispatched. */
   async delete(id: number): Promise<void> {
     await supplyRequestRepository.runInTransaction(async (transaction) => {
       const request = await this.getForUpdate(id, transaction);
@@ -143,6 +153,7 @@ export class SupplyRequestService {
     });
   }
 
+  /** Verifies every foreign key supplied by a create or update operation. */
   private async assertReferences(input: UpdateSupplyRequestDto): Promise<void> {
     if (input.clinicId && !(await clinicRepository.findById(input.clinicId))) {
       throw new errorhandler(404, 'Clínica no encontrada', 'CLINIC_NOT_FOUND');
@@ -155,6 +166,7 @@ export class SupplyRequestService {
     }
   }
 
+  /** Ensures that a warehouse-medication pair exists with sufficient stock. */
   private assertStock(available: number | undefined, requested: number): void {
     if (available === undefined) {
       throw new errorhandler(409, 'No existe inventario para el medicamento en ese almacén', 'NO_INVENTORY');
@@ -164,12 +176,14 @@ export class SupplyRequestService {
     }
   }
 
+  /** Locks and returns an active request inside the current transaction. */
   private async getForUpdate(id: number, transaction: Transaction) {
     const request = await supplyRequestRepository.findForUpdate(id, transaction);
     if (!request) throw new errorhandler(404, 'Solicitud no encontrada', 'REQUEST_NOT_FOUND');
     return request;
   }
 
+  /** Returns a cancelled or deleted request's reserved quantity to inventory. */
   private async restoreInventory(
     request: SupplyRequest,
     transaction: Transaction,
@@ -191,5 +205,6 @@ export class SupplyRequestService {
   }
 }
 
+/** Shared supply request service instance. */
 export const supplyRequestService = new SupplyRequestService();
 export default supplyRequestService;

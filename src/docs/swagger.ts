@@ -1,13 +1,17 @@
+/** OpenAPI configuration and reusable schemas for Swagger UI. */
 import path from 'node:path';
 import swaggerJsdoc from 'swagger-jsdoc';
 import { env } from '../config/env';
 
+/** Reusable schema for positive integer identifiers. */
 const id = { type: 'integer', minimum: 1, example: 1 };
+/** Reusable timestamp properties exposed by Sequelize models. */
 const timestamps = {
   createdAt: { type: 'string', format: 'date-time' },
   updatedAt: { type: 'string', format: 'date-time' },
 };
 
+/** Generated OpenAPI document served as JSON and through Swagger UI. */
 export const swaggerSpec = swaggerJsdoc({
   definition: {
     openapi: '3.0.3',

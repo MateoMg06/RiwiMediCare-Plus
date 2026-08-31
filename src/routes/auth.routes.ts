@@ -1,8 +1,14 @@
+/**
+ * Authentication routes.
+ *
+ * Exposes registration, login, and authenticated profile operations.
+ */
 import { Router } from 'express';
 import { getProfile, login, register } from '../controllers/auth.controller';
 import { authenticate } from '../middlewares/auth.middleware';
 import { validateLogin, validateRegister } from '../middlewares/validation.middleware';
 
+/** Router mounted at `/auth`. */
 export const authRouter = Router();
 
 /**

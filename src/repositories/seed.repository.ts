@@ -1,9 +1,12 @@
+/** Transactional Sequelize persistence for validated seed documents. */
 import { Transaction } from 'sequelize';
 import { sequelize } from '../config/database';
 import { SeedFileDto } from '../dto/seed.dto';
 import { Clinic, Inventory, Medication, User, Warehouse } from '../models';
 
+/** Imports all seed collections atomically and resolves natural-key references. */
 export class SeedRepository {
+  /** Saves every supplied collection in one transaction and reports totals. */
   import(data: SeedFileDto): Promise<Record<string, number>> {
     return sequelize.transaction(async (transaction) => {
       await this.saveUsers(data, transaction);
@@ -21,12 +24,14 @@ export class SeedRepository {
     });
   }
 
+  /** Upserts users by unique email and reactivates existing accounts. */
   private async saveUsers(data: SeedFileDto, transaction: Transaction): Promise<void> {
     for (const user of data.users ?? []) {
       await User.scope('withPassword').upsert({ ...user, isActive: true }, { transaction });
     }
   }
 
+  /** Creates or updates clinics using their NIT as the natural key. */
   private async saveClinics(data: SeedFileDto, transaction: Transaction): Promise<void> {
     for (const clinic of data.clinics ?? []) {
       const [record] = await Clinic.findOrCreate({
@@ -43,6 +48,7 @@ export class SeedRepository {
     }
   }
 
+  /** Creates or updates warehouses using their name as the natural key. */
   private async saveWarehouses(data: SeedFileDto, transaction: Transaction): Promise<void> {
     for (const warehouse of data.warehouses ?? []) {
       const [record] = await Warehouse.findOrCreate({ where: { name: warehouse.name }, defaults: warehouse, transaction });
@@ -50,6 +56,7 @@ export class SeedRepository {
     }
   }
 
+  /** Creates or updates medications using their code as the natural key. */
   private async saveMedications(data: SeedFileDto, transaction: Transaction): Promise<void> {
     for (const medication of data.medications ?? []) {
       const [record] = await Medication.findOrCreate({
@@ -61,6 +68,7 @@ export class SeedRepository {
     }
   }
 
+  /** Resolves natural keys and upserts each unique inventory pair. */
   private async saveInventories(data: SeedFileDto, transaction: Transaction): Promise<void> {
     for (const item of data.inventories ?? []) {
       const warehouse = await Warehouse.findOne({ where: { name: item.warehouseName }, transaction });
@@ -76,5 +84,6 @@ export class SeedRepository {
   }
 }
 
+/** Shared seed repository instance. */
 export const seedRepository = new SeedRepository();
 export default seedRepository;

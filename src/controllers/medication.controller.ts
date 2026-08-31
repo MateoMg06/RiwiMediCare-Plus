@@ -1,7 +1,9 @@
+/** Thin HTTP handlers for medication catalog operations. */
 import { NextFunction, Request, Response } from 'express';
 import { CreateMedicationDto, UpdateMedicationDto } from '../dto/medication.dto';
 import medicationService from '../services/medication.service';
 
+/** Creates a medication from a validated request body. */
 export const createMedication = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const medication = await medicationService.create(req.body as CreateMedicationDto);
@@ -11,6 +13,7 @@ export const createMedication = async (req: Request, res: Response, next: NextFu
   }
 };
 
+/** Returns all active medications. */
 export const listMedications = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     res.status(200).json({ success: true, data: await medicationService.list() });
@@ -19,6 +22,7 @@ export const listMedications = async (_req: Request, res: Response, next: NextFu
   }
 };
 
+/** Returns one active medication by its numeric identifier. */
 export const getMedication = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const id = parseInt(req.params.id as string, 10);
@@ -28,6 +32,7 @@ export const getMedication = async (req: Request, res: Response, next: NextFunct
   }
 };
 
+/** Applies a partial update to an active medication. */
 export const updateMedication = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const id = parseInt(req.params.id as string, 10);
@@ -38,6 +43,7 @@ export const updateMedication = async (req: Request, res: Response, next: NextFu
   }
 };
 
+/** Soft-deletes an active medication. */
 export const deleteMedication = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const id = parseInt(req.params.id as string, 10);
