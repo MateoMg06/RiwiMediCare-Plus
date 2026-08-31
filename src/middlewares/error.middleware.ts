@@ -6,15 +6,15 @@ import {
   ValidationError,
 } from 'sequelize';
 import { env } from '../config/env';
-import { AppError } from '../errors/AppError';
+import errorhandler from '../error/errorHandler';
 
 export const notFoundHandler: RequestHandler = (req, _res, next) => {
-  next(new AppError(404, `Ruta ${req.method} ${req.originalUrl} no encontrada`, 'ROUTE_NOT_FOUND'));
+  next(new errorhandler(404, `Ruta ${req.method} ${req.originalUrl} no encontrada`, 'ROUTE_NOT_FOUND'));
 };
 
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next): void => {
-  if (error instanceof AppError) {
-    res.status(error.statusCode).json({
+  if (error instanceof errorhandler) {
+    res.status(error.estado).json({
       success: false,
       error: { code: error.code, message: error.message, details: error.details },
     });

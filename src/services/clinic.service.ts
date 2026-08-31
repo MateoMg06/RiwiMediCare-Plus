@@ -1,11 +1,11 @@
 import { CreateClinicDto, UpdateClinicDto } from '../dto/clinic.dto';
-import { AppError } from '../errors/AppError';
+import errorhandler from '../error/errorHandler';
 import { clinicRepository } from '../repositories/clinic.repository';
 
 export class ClinicService {
   async create(input: CreateClinicDto) {
     if (await clinicRepository.findByNit(input.nit)) {
-      throw new AppError(409, 'Ya existe una clínica con ese NIT', 'NIT_IN_USE');
+      throw new errorhandler(409, 'Ya existe una clínica con ese NIT', 'NIT_IN_USE');
     }
     return clinicRepository.create(input);
   }
@@ -16,7 +16,7 @@ export class ClinicService {
 
   async getById(id: number) {
     const clinic = await clinicRepository.findById(id);
-    if (!clinic) throw new AppError(404, 'Clínica no encontrada', 'CLINIC_NOT_FOUND');
+    if (!clinic) throw new errorhandler(404, 'Clínica no encontrada', 'CLINIC_NOT_FOUND');
     return clinic;
   }
 
@@ -24,7 +24,7 @@ export class ClinicService {
     const clinic = await this.getById(id);
     if (input.nit && input.nit !== clinic.nit) {
       if (await clinicRepository.findByNit(input.nit)) {
-        throw new AppError(409, 'Ya existe una clínica con ese NIT', 'NIT_IN_USE');
+        throw new errorhandler(409, 'Ya existe una clínica con ese NIT', 'NIT_IN_USE');
       }
     }
     return clinicRepository.update(clinic, input);

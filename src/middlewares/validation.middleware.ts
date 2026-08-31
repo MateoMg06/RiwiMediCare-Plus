@@ -1,10 +1,10 @@
 import { NextFunction, Request, Response } from 'express';
-import { AppError } from '../errors/AppError';
+import errorhandler from '../error/errorHandler';
 import { SupplyRequestStatus } from '../models/SupplyRequest';
 import { Role } from '../models/User';
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const fail = (message: string): AppError => new AppError(400, message, 'VALIDATION_ERROR');
+const fail = (message: string): errorhandler => new errorhandler(400, message, 'VALIDATION_ERROR');
 const isText = (value: unknown, min = 1): value is string =>
   typeof value === 'string' && value.trim().length >= min;
 const isPositiveInteger = (value: unknown): boolean =>

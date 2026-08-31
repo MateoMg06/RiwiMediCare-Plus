@@ -1,5 +1,5 @@
 import { CreateInventoryDto, InventoryQueryDto, UpdateInventoryDto } from '../dto/inventory.dto';
-import { AppError } from '../errors/AppError';
+import errorhandler from '../error/errorHandler';
 import { inventoryRepository } from '../repositories/inventory.repository';
 import { medicationRepository } from '../repositories/medication.repository';
 import { warehouseRepository } from '../repositories/warehouse.repository';
@@ -9,7 +9,7 @@ export class InventoryService {
   async create(input: CreateInventoryDto) {
     await this.assertReferences(input.warehouseId, input.medicationId);
     if (await inventoryRepository.findByPair(input.warehouseId, input.medicationId)) {
-      throw new AppError(
+      throw new errorhandler(
         409,
         'Ya existe inventario para ese medicamento en el almacén',
         'INVENTORY_ALREADY_EXISTS',
@@ -25,7 +25,7 @@ export class InventoryService {
 
   async getById(id: number) {
     const inventory = await inventoryRepository.findById(id);
-    if (!inventory) throw new AppError(404, 'Inventario no encontrado', 'INVENTORY_NOT_FOUND');
+    if (!inventory) throw new errorhandler(404, 'Inventario no encontrado', 'INVENTORY_NOT_FOUND');
     return inventory;
   }
 
@@ -39,10 +39,10 @@ export class InventoryService {
 
   private async assertReferences(warehouseId: number, medicationId: number): Promise<void> {
     if (!(await warehouseRepository.findById(warehouseId))) {
-      throw new AppError(404, 'Almacén no encontrado', 'WAREHOUSE_NOT_FOUND');
+      throw new errorhandler(404, 'Almacén no encontrado', 'WAREHOUSE_NOT_FOUND');
     }
     if (!(await medicationRepository.findById(medicationId))) {
-      throw new AppError(404, 'Medicamento no encontrado', 'MEDICATION_NOT_FOUND');
+      throw new errorhandler(404, 'Medicamento no encontrado', 'MEDICATION_NOT_FOUND');
     }
   }
 }

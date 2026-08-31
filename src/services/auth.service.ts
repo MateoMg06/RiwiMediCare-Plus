@@ -1,4 +1,4 @@
-import { AppError } from '../errors/AppError';
+import errorhandler from '../error/errorHandler';
 import { LoginDto, RegisterDto } from '../dto/auth.dto';
 import { Role, User } from '../models/User';
 import { userRepository } from '../repositories/user.repository';
@@ -19,7 +19,7 @@ const toPublicUser = (user: User) => ({
 export class AuthService {
   async register(input: RegisterDto) {
     const existing = await userRepository.findByEmail(input.email);
-    if (existing) throw new AppError(409, 'El correo ya está registrado', 'EMAIL_IN_USE');
+    if (existing) throw new errorhandler(409, 'El correo ya está registrado', 'EMAIL_IN_USE');
 
     const password = await hashPassword(input.password);
     const user = await userRepository.create({ ...input, password, role: input.role });
@@ -29,16 +29,16 @@ export class AuthService {
   async login(input: LoginDto) {
     const user = await userRepository.findByEmail(input.email, true);
     if (!user || !(await comparePassword(input.password, user.password))) {
-      throw new AppError(401, 'Credenciales incorrectas', 'INVALID_CREDENTIALS');
+      throw new errorhandler(401, 'Credenciales incorrectas', 'INVALID_CREDENTIALS');
     }
-    if (!user.isActive) throw new AppError(403, 'La cuenta está inactiva', 'INACTIVE_ACCOUNT');
+    if (!user.isActive) throw new errorhandler(403, 'La cuenta está inactiva', 'INACTIVE_ACCOUNT');
 
     return this.buildSession(user);
   }
 
   async me(id: number) {
     const user = await userRepository.findById(id);
-    if (!user) throw new AppError(404, 'Usuario no encontrado', 'USER_NOT_FOUND');
+    if (!user) throw new errorhandler(404, 'Usuario no encontrado', 'USER_NOT_FOUND');
     return toPublicUser(user);
   }
 

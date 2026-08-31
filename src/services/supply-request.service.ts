@@ -4,7 +4,7 @@ import {
   UpdateSupplyRequestDto,
 } from '../dto/supply-request.dto';
 import { Transaction } from 'sequelize';
-import { AppError } from '../errors/AppError';
+import errorhandler from '../error/errorHandler';
 import { SupplyRequest } from '../models';
 import { SupplyRequestStatus } from '../models/SupplyRequest';
 import { clinicRepository } from '../repositories/clinic.repository';
@@ -51,14 +51,14 @@ export class SupplyRequestService {
 
   async historyByClinic(clinicId: number, query: SupplyRequestQueryDto) {
     if (!(await clinicRepository.findById(clinicId))) {
-      throw new AppError(404, 'Clínica no encontrada', 'CLINIC_NOT_FOUND');
+      throw new errorhandler(404, 'Clínica no encontrada', 'CLINIC_NOT_FOUND');
     }
     return this.list({ ...query, clinicId });
   }
 
   async getById(id: number) {
     const request = await supplyRequestRepository.findById(id);
-    if (!request) throw new AppError(404, 'Solicitud no encontrada', 'REQUEST_NOT_FOUND');
+    if (!request) throw new errorhandler(404, 'Solicitud no encontrada', 'REQUEST_NOT_FOUND');
     return request;
   }
 
@@ -67,7 +67,7 @@ export class SupplyRequestService {
     await supplyRequestRepository.runInTransaction(async (transaction) => {
       const request = await this.getForUpdate(id, transaction);
       if (request.status !== SupplyRequestStatus.PENDING) {
-        throw new AppError(409, 'Solo se puede editar una solicitud pendiente', 'REQUEST_NOT_EDITABLE');
+        throw new errorhandler(409, 'Solo se puede editar una solicitud pendiente', 'REQUEST_NOT_EDITABLE');
       }
 
       const targetWarehouseId = input.warehouseId ?? request.warehouseId;
@@ -80,7 +80,7 @@ export class SupplyRequestService {
         true,
       );
       if (!oldInventory) {
-        throw new AppError(409, 'El inventario reservado ya no existe', 'INVENTORY_CONFLICT');
+        throw new errorhandler(409, 'El inventario reservado ya no existe', 'INVENTORY_CONFLICT');
       }
 
       if (targetWarehouseId === request.warehouseId && targetMedicationId === request.medicationId) {
@@ -119,7 +119,7 @@ export class SupplyRequestService {
     await supplyRequestRepository.runInTransaction(async (transaction) => {
       const request = await this.getForUpdate(id, transaction);
       if (!transitions[request.status].includes(status)) {
-        throw new AppError(
+        throw new errorhandler(
           409,
           `No se permite cambiar de ${request.status} a ${status}`,
           'INVALID_STATUS_TRANSITION',
@@ -145,28 +145,28 @@ export class SupplyRequestService {
 
   private async assertReferences(input: UpdateSupplyRequestDto): Promise<void> {
     if (input.clinicId && !(await clinicRepository.findById(input.clinicId))) {
-      throw new AppError(404, 'Clínica no encontrada', 'CLINIC_NOT_FOUND');
+      throw new errorhandler(404, 'Clínica no encontrada', 'CLINIC_NOT_FOUND');
     }
     if (input.medicationId && !(await medicationRepository.findById(input.medicationId))) {
-      throw new AppError(404, 'Medicamento no encontrado', 'MEDICATION_NOT_FOUND');
+      throw new errorhandler(404, 'Medicamento no encontrado', 'MEDICATION_NOT_FOUND');
     }
     if (input.warehouseId && !(await warehouseRepository.findById(input.warehouseId))) {
-      throw new AppError(404, 'Almacén no encontrado', 'WAREHOUSE_NOT_FOUND');
+      throw new errorhandler(404, 'Almacén no encontrado', 'WAREHOUSE_NOT_FOUND');
     }
   }
 
   private assertStock(available: number | undefined, requested: number): void {
     if (available === undefined) {
-      throw new AppError(409, 'No existe inventario para el medicamento en ese almacén', 'NO_INVENTORY');
+      throw new errorhandler(409, 'No existe inventario para el medicamento en ese almacén', 'NO_INVENTORY');
     }
     if (available < requested) {
-      throw new AppError(409, 'Inventario insuficiente para la cantidad solicitada', 'INSUFFICIENT_STOCK');
+      throw new errorhandler(409, 'Inventario insuficiente para la cantidad solicitada', 'INSUFFICIENT_STOCK');
     }
   }
 
   private async getForUpdate(id: number, transaction: Transaction) {
     const request = await supplyRequestRepository.findForUpdate(id, transaction);
-    if (!request) throw new AppError(404, 'Solicitud no encontrada', 'REQUEST_NOT_FOUND');
+    if (!request) throw new errorhandler(404, 'Solicitud no encontrada', 'REQUEST_NOT_FOUND');
     return request;
   }
 
@@ -181,7 +181,7 @@ export class SupplyRequestService {
       true,
     );
     if (!inventory) {
-      throw new AppError(409, 'No se puede restaurar un inventario inexistente', 'INVENTORY_CONFLICT');
+      throw new errorhandler(409, 'No se puede restaurar un inventario inexistente', 'INVENTORY_CONFLICT');
     }
     await inventoryRepository.update(
       inventory,

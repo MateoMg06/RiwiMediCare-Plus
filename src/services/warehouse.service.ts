@@ -1,11 +1,11 @@
 import { CreateWarehouseDto, UpdateWarehouseDto } from '../dto/warehouse.dto';
-import { AppError } from '../errors/AppError';
+import errorhandler from '../error/errorHandler';
 import { warehouseRepository } from '../repositories/warehouse.repository';
 
 export class WarehouseService {
   async create(input: CreateWarehouseDto) {
     if (await warehouseRepository.findByName(input.name)) {
-      throw new AppError(409, 'Ya existe un almacén con ese nombre', 'WAREHOUSE_NAME_IN_USE');
+      throw new errorhandler(409, 'Ya existe un almacén con ese nombre', 'WAREHOUSE_NAME_IN_USE');
     }
     return warehouseRepository.create(input);
   }
@@ -16,14 +16,14 @@ export class WarehouseService {
 
   async getById(id: number) {
     const warehouse = await warehouseRepository.findById(id);
-    if (!warehouse) throw new AppError(404, 'Almacén no encontrado', 'WAREHOUSE_NOT_FOUND');
+    if (!warehouse) throw new errorhandler(404, 'Almacén no encontrado', 'WAREHOUSE_NOT_FOUND');
     return warehouse;
   }
 
   async update(id: number, input: UpdateWarehouseDto) {
     const warehouse = await this.getById(id);
     if (input.name && input.name !== warehouse.name && await warehouseRepository.findByName(input.name)) {
-      throw new AppError(409, 'Ya existe un almacén con ese nombre', 'WAREHOUSE_NAME_IN_USE');
+      throw new errorhandler(409, 'Ya existe un almacén con ese nombre', 'WAREHOUSE_NAME_IN_USE');
     }
     return warehouseRepository.update(warehouse, input);
   }
