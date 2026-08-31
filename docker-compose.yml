@@ -7,8 +7,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-riwimedicare_plus}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-    # PostgreSQL escucha en 5432 dentro del contenedor.
-    # 5436 es únicamente el puerto expuesto en el equipo host.
+    # PostgreSQL listens on 5432 inside the container.
+    # Port 5436 is exposed only on the host machine.
     ports:
       - "5436:5432"
     volumes:
@@ -27,7 +27,7 @@ services:
       PORT: 3000
       API_PREFIX: /api
       POSTGRES_HOST: db
-      # La API se conecta por la red interna: db:5432.
+      # The API connects through the internal network at db:5432.
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB:-riwimedicare_plus}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}

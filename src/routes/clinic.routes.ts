@@ -18,22 +18,22 @@ const clinicRouter = Router();
  * /clinics:
  *   get:
  *     tags: [Clinics]
- *     summary: Lista las clínicas activas
+ *     summary: Lists active clinics
  *     security: [{ bearerAuth: [] }]
  *     responses:
  *       200:
- *         description: Lista de clínicas
+ *         description: Clinic list
  *         content: { application/json: { schema: { type: object, properties: { success: { type: boolean }, data: { type: array, items: { $ref: '#/components/schemas/Clinic' } } } } } }
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *   post:
  *     tags: [Clinics]
- *     summary: Crea una clínica (ADMIN)
+ *     summary: Creates a clinic (ADMIN)
  *     security: [{ bearerAuth: [] }]
  *     requestBody:
  *       required: true
  *       content: { application/json: { schema: { $ref: '#/components/schemas/ClinicInput' } } }
  *     responses:
- *       201: { description: Clínica creada }
+ *       201: { description: Clinic created }
  *       400: { $ref: '#/components/responses/BadRequest' }
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       409: { $ref: '#/components/responses/Conflict' }
@@ -47,31 +47,31 @@ clinicRouter.post('/', authorize(Role.ADMIN), validateClinic, createClinic);
  * /clinics/{id}:
  *   get:
  *     tags: [Clinics]
- *     summary: Consulta una clínica
+ *     summary: Gets a clinic
  *     security: [{ bearerAuth: [] }]
  *     parameters: [{ $ref: '#/components/parameters/Id' }]
  *     responses:
- *       200: { description: Clínica encontrada }
+ *       200: { description: Clinic found }
  *       404: { $ref: '#/components/responses/NotFound' }
  *   patch:
  *     tags: [Clinics]
- *     summary: Actualiza una clínica activa (ADMIN)
+ *     summary: Updates an active clinic (ADMIN)
  *     security: [{ bearerAuth: [] }]
  *     parameters: [{ $ref: '#/components/parameters/Id' }]
  *     requestBody:
  *       required: true
  *       content: { application/json: { schema: { $ref: '#/components/schemas/ClinicUpdate' } } }
  *     responses:
- *       200: { description: Clínica actualizada }
+ *       200: { description: Clinic updated }
  *       400: { $ref: '#/components/responses/BadRequest' }
  *       409: { $ref: '#/components/responses/Conflict' }
  *   delete:
  *     tags: [Clinics]
- *     summary: Desactiva una clínica (ADMIN)
+ *     summary: Deactivates a clinic (ADMIN)
  *     security: [{ bearerAuth: [] }]
  *     parameters: [{ $ref: '#/components/parameters/Id' }]
  *     responses:
- *       204: { description: Clínica desactivada }
+ *       204: { description: Clinic deactivated }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
 clinicRouter.get('/:id', validateId, getClinic);

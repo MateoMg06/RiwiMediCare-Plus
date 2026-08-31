@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import seedService from '../services/seed.service';
 
-/** Carga un archivo JSON y devuelve el total procesado por colección. */
+/** Loads a JSON file and returns the processed total for each collection. */
 export const uploadSeed = async (
   req: Request,
   res: Response,

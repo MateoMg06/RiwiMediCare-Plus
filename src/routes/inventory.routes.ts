@@ -23,7 +23,7 @@ const inventoryRouter = Router();
  * /inventories:
  *   get:
  *     tags: [Inventories]
- *     summary: Lista el inventario disponible
+ *     summary: Lists available inventory
  *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - { $ref: '#/components/parameters/Page' }
@@ -31,17 +31,17 @@ const inventoryRouter = Router();
  *       - { in: query, name: warehouseId, schema: { type: integer, minimum: 1 } }
  *       - { in: query, name: medicationId, schema: { type: integer, minimum: 1 } }
  *     responses:
- *       200: { description: Inventario paginado }
+ *       200: { description: Paginated inventory }
  *       400: { $ref: '#/components/responses/BadRequest' }
  *   post:
  *     tags: [Inventories]
- *     summary: Registra existencias de un medicamento en un almacén (ADMIN)
+ *     summary: Registers medication stock in a warehouse (ADMIN)
  *     security: [{ bearerAuth: [] }]
  *     requestBody:
  *       required: true
  *       content: { application/json: { schema: { $ref: '#/components/schemas/InventoryInput' } } }
  *     responses:
- *       201: { description: Inventario creado }
+ *       201: { description: Inventory created }
  *       400: { $ref: '#/components/responses/BadRequest' }
  *       404: { $ref: '#/components/responses/NotFound' }
  *       409: { $ref: '#/components/responses/Conflict' }
@@ -55,31 +55,31 @@ inventoryRouter.post('/', authorize(Role.ADMIN), validateInventory, createInvent
  * /inventories/{id}:
  *   get:
  *     tags: [Inventories]
- *     summary: Consulta un inventario
+ *     summary: Gets an inventory record
  *     security: [{ bearerAuth: [] }]
  *     parameters: [{ $ref: '#/components/parameters/Id' }]
  *     responses:
- *       200: { description: Inventario encontrado }
+ *       200: { description: Inventory found }
  *       404: { $ref: '#/components/responses/NotFound' }
  *   patch:
  *     tags: [Inventories]
- *     summary: Actualiza la cantidad disponible (ADMIN)
+ *     summary: Updates the available quantity (ADMIN)
  *     security: [{ bearerAuth: [] }]
  *     parameters: [{ $ref: '#/components/parameters/Id' }]
  *     requestBody:
  *       required: true
  *       content: { application/json: { schema: { $ref: '#/components/schemas/InventoryUpdate' } } }
  *     responses:
- *       200: { description: Inventario actualizado }
+ *       200: { description: Inventory updated }
  *       400: { $ref: '#/components/responses/BadRequest' }
  *       404: { $ref: '#/components/responses/NotFound' }
  *   delete:
  *     tags: [Inventories]
- *     summary: Desactiva un inventario (ADMIN)
+ *     summary: Deactivates an inventory record (ADMIN)
  *     security: [{ bearerAuth: [] }]
  *     parameters: [{ $ref: '#/components/parameters/Id' }]
  *     responses:
- *       204: { description: Inventario desactivado }
+ *       204: { description: Inventory deactivated }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
 inventoryRouter.get('/:id', validateId, getInventory);

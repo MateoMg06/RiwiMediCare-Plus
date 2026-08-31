@@ -18,20 +18,20 @@ const warehouseRouter = Router();
  * /warehouses:
  *   get:
  *     tags: [Warehouses]
- *     summary: Lista los almacenes activos
+ *     summary: Lists active warehouses
  *     security: [{ bearerAuth: [] }]
  *     responses:
- *       200: { description: Lista de almacenes }
+ *       200: { description: Warehouse list }
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *   post:
  *     tags: [Warehouses]
- *     summary: Crea un almacén (ADMIN)
+ *     summary: Creates a warehouse (ADMIN)
  *     security: [{ bearerAuth: [] }]
  *     requestBody:
  *       required: true
  *       content: { application/json: { schema: { $ref: '#/components/schemas/WarehouseInput' } } }
  *     responses:
- *       201: { description: Almacén creado }
+ *       201: { description: Warehouse created }
  *       400: { $ref: '#/components/responses/BadRequest' }
  *       409: { $ref: '#/components/responses/Conflict' }
  */
@@ -44,31 +44,31 @@ warehouseRouter.post('/', authorize(Role.ADMIN), validateWarehouse, createWareho
  * /warehouses/{id}:
  *   get:
  *     tags: [Warehouses]
- *     summary: Consulta un almacén
+ *     summary: Gets a warehouse
  *     security: [{ bearerAuth: [] }]
  *     parameters: [{ $ref: '#/components/parameters/Id' }]
  *     responses:
- *       200: { description: Almacén encontrado }
+ *       200: { description: Warehouse found }
  *       404: { $ref: '#/components/responses/NotFound' }
  *   patch:
  *     tags: [Warehouses]
- *     summary: Actualiza un almacén (ADMIN)
+ *     summary: Updates a warehouse (ADMIN)
  *     security: [{ bearerAuth: [] }]
  *     parameters: [{ $ref: '#/components/parameters/Id' }]
  *     requestBody:
  *       required: true
  *       content: { application/json: { schema: { $ref: '#/components/schemas/WarehouseUpdate' } } }
  *     responses:
- *       200: { description: Almacén actualizado }
+ *       200: { description: Warehouse updated }
  *       400: { $ref: '#/components/responses/BadRequest' }
  *       409: { $ref: '#/components/responses/Conflict' }
  *   delete:
  *     tags: [Warehouses]
- *     summary: Desactiva un almacén (ADMIN)
+ *     summary: Deactivates a warehouse (ADMIN)
  *     security: [{ bearerAuth: [] }]
  *     parameters: [{ $ref: '#/components/parameters/Id' }]
  *     responses:
- *       204: { description: Almacén desactivado }
+ *       204: { description: Warehouse deactivated }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
 warehouseRouter.get('/:id', validateId, getWarehouse);

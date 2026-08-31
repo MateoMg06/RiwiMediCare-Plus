@@ -10,16 +10,16 @@ export const authRouter = Router();
  * /auth/register:
  *   post:
  *     tags: [Auth]
- *     summary: Registra un usuario con el rol seleccionado
+ *     summary: Registers a user with the selected role
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema: { $ref: '#/components/schemas/RegisterInput' }
  *     responses:
- *       201: { description: Usuario creado y token emitido }
- *       400: { description: Datos inválidos }
- *       409: { description: El correo ya existe }
+ *       201: { description: User created and token issued }
+ *       400: { description: Invalid input }
+ *       409: { description: Email already registered }
  */
 authRouter.post('/register', validateRegister, register);
 
@@ -28,15 +28,15 @@ authRouter.post('/register', validateRegister, register);
  * /auth/login:
  *   post:
  *     tags: [Auth]
- *     summary: Inicia sesión y devuelve un JWT
+ *     summary: Logs in and returns a JWT
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema: { $ref: '#/components/schemas/LoginInput' }
  *     responses:
- *       200: { description: Sesión iniciada }
- *       401: { description: Credenciales incorrectas }
+ *       200: { description: Session created }
+ *       401: { description: Invalid credentials }
  */
 authRouter.post('/login', validateLogin, login);
 
@@ -45,10 +45,10 @@ authRouter.post('/login', validateLogin, login);
  * /auth/me:
  *   get:
  *     tags: [Auth]
- *     summary: Devuelve el usuario autenticado
+ *     summary: Returns the authenticated user
  *     security: [{ bearerAuth: [] }]
  *     responses:
- *       200: { description: Perfil actual }
+ *       200: { description: Current profile }
  *       401: { $ref: '#/components/responses/Unauthorized' }
  */
 authRouter.get('/me', authenticate, getProfile);

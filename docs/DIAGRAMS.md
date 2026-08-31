@@ -1,10 +1,10 @@
-# Diagramas de RiwiMediCare Plus
+# RiwiMediCare Plus Diagrams
 
-## Arquitectura
+## Architecture
 
 ```mermaid
 flowchart LR
-    HTTP[Petición HTTP] --> R[Routes]
+    HTTP[HTTP Request] --> R[Routes]
     R --> M[Middlewares]
     M --> C[Controllers]
     C --> S[Services]
@@ -13,7 +13,7 @@ flowchart LR
     ORM --> DB[(PostgreSQL)]
 ```
 
-## Modelo relacional
+## Relational model
 
 ```mermaid
 erDiagram

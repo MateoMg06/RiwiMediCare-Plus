@@ -14,18 +14,18 @@ export const swaggerSpec = swaggerJsdoc({
     info: {
       title: 'RiwiMediCare Plus API',
       version: '1.0.0',
-      description: 'API REST para gestionar clínicas, almacenes, medicamentos, inventarios y solicitudes de abastecimiento.',
+      description: 'REST API for managing clinics, warehouses, medications, inventories, and supply requests.',
     },
-    servers: [{ url: `http://localhost:${env.PORT}${env.API_PREFIX}`, description: 'Entorno local' }],
+    servers: [{ url: `http://localhost:${env.PORT}${env.API_PREFIX}`, description: 'Local environment' }],
     tags: [
-      { name: 'Auth', description: 'Registro, login y perfil' },
-      { name: 'Users', description: 'Administración de usuarios' },
-      { name: 'Clinics', description: 'Clínicas y responsables' },
-      { name: 'Warehouses', description: 'Almacenes' },
-      { name: 'Medications', description: 'Medicamentos' },
-      { name: 'Inventories', description: 'Existencias por almacén y medicamento' },
-      { name: 'Supply Requests', description: 'Solicitudes de abastecimiento' },
-      { name: 'Seed', description: 'Carga inicial desde JSON' },
+      { name: 'Auth', description: 'Registration, login, and profile' },
+      { name: 'Users', description: 'User management' },
+      { name: 'Clinics', description: 'Clinics and responsible contacts' },
+      { name: 'Warehouses', description: 'Warehouses' },
+      { name: 'Medications', description: 'Medication catalog' },
+      { name: 'Inventories', description: 'Stock by warehouse and medication' },
+      { name: 'Supply Requests', description: 'Medication supply requests' },
+      { name: 'Seed', description: 'Initial JSON data load' },
     ],
     components: {
       securitySchemes: {
@@ -41,7 +41,7 @@ export const swaggerSpec = swaggerJsdoc({
           type: 'object',
           required: ['name', 'email', 'password', 'role'],
           properties: {
-            name: { type: 'string', example: 'Ana Pérez' },
+            name: { type: 'string', example: 'Ana Perez' },
             email: { type: 'string', format: 'email', example: 'ana@example.com' },
             password: { type: 'string', format: 'password', example: 'Clave123*' },
             role: { type: 'string', enum: ['ADMIN', 'REQUEST_MANAGER'], example: 'REQUEST_MANAGER' },
@@ -59,7 +59,7 @@ export const swaggerSpec = swaggerJsdoc({
           type: 'object',
           properties: {
             id,
-            name: { type: 'string', example: 'Ana Pérez' },
+            name: { type: 'string', example: 'Ana Perez' },
             email: { type: 'string', format: 'email', example: 'ana@example.com' },
             role: { type: 'string', enum: ['ADMIN', 'REQUEST_MANAGER'] },
             isActive: { type: 'boolean', example: true },
@@ -77,9 +77,9 @@ export const swaggerSpec = swaggerJsdoc({
           type: 'object',
           required: ['name', 'nit', 'responsibleName'],
           properties: {
-            name: { type: 'string', example: 'Clínica Riwi Norte' },
+            name: { type: 'string', example: 'Riwi North Clinic' },
             nit: { type: 'string', example: '901001001-1' },
-            responsibleName: { type: 'string', example: 'Laura Gómez' },
+            responsibleName: { type: 'string', example: 'Laura Gomez' },
             responsibleEmail: { type: 'string', format: 'email', nullable: true, example: 'laura@example.com' },
             responsiblePhone: { type: 'string', nullable: true, example: '3001234567' },
             address: { type: 'string', nullable: true, example: 'Calle 80 # 45-20' },
@@ -94,9 +94,9 @@ export const swaggerSpec = swaggerJsdoc({
         ClinicUpdate: {
           type: 'object',
           properties: {
-            name: { type: 'string', example: 'Clínica Riwi Norte' },
+            name: { type: 'string', example: 'Riwi North Clinic' },
             nit: { type: 'string', example: '901001001-1' },
-            responsibleName: { type: 'string', example: 'Laura Gómez' },
+            responsibleName: { type: 'string', example: 'Laura Gomez' },
             responsibleEmail: { type: 'string', format: 'email', nullable: true },
             responsiblePhone: { type: 'string', nullable: true },
             address: { type: 'string', nullable: true },
@@ -106,8 +106,8 @@ export const swaggerSpec = swaggerJsdoc({
           type: 'object',
           required: ['name', 'location'],
           properties: {
-            name: { type: 'string', example: 'Almacén Central' },
-            location: { type: 'string', example: 'Bogotá' },
+            name: { type: 'string', example: 'Central Warehouse' },
+            location: { type: 'string', example: 'Bogota' },
           },
         },
         Warehouse: {
@@ -119,17 +119,17 @@ export const swaggerSpec = swaggerJsdoc({
         WarehouseUpdate: {
           type: 'object',
           properties: {
-            name: { type: 'string', example: 'Almacén Central' },
-            location: { type: 'string', example: 'Bogotá' },
+            name: { type: 'string', example: 'Central Warehouse' },
+            location: { type: 'string', example: 'Bogota' },
           },
         },
         MedicationInput: {
           type: 'object',
           required: ['name', 'code'],
           properties: {
-            name: { type: 'string', example: 'Acetaminofén 500 mg' },
+            name: { type: 'string', example: 'Acetaminophen 500 mg' },
             code: { type: 'string', example: 'MED-001' },
-            description: { type: 'string', nullable: true, example: 'Tabletas analgésicas' },
+            description: { type: 'string', nullable: true, example: 'Analgesic tablets' },
           },
         },
         Medication: {
@@ -141,7 +141,7 @@ export const swaggerSpec = swaggerJsdoc({
         MedicationUpdate: {
           type: 'object',
           properties: {
-            name: { type: 'string', example: 'Acetaminofén 500 mg' },
+            name: { type: 'string', example: 'Acetaminophen 500 mg' },
             code: { type: 'string', example: 'MED-001' },
             description: { type: 'string', nullable: true },
           },
@@ -175,7 +175,7 @@ export const swaggerSpec = swaggerJsdoc({
             warehouseId: id,
             quantity: { type: 'integer', minimum: 1, example: 25 },
             status: { type: 'string', enum: ['PENDING'], example: 'PENDING' },
-            notes: { type: 'string', nullable: true, example: 'Entrega prioritaria' },
+            notes: { type: 'string', nullable: true, example: 'Priority delivery' },
           },
         },
         SupplyRequestStatusInput: {
@@ -196,7 +196,7 @@ export const swaggerSpec = swaggerJsdoc({
             medicationId: id,
             warehouseId: id,
             quantity: { type: 'integer', minimum: 1, example: 30 },
-            notes: { type: 'string', nullable: true, example: 'Entrega prioritaria' },
+            notes: { type: 'string', nullable: true, example: 'Priority delivery' },
           },
         },
         SupplyRequest: {
@@ -216,7 +216,7 @@ export const swaggerSpec = swaggerJsdoc({
         },
         Error: {
           type: 'object',
-          example: { success: false, error: { code: 'VALIDATION_ERROR', message: 'Datos inválidos' } },
+          example: { success: false, error: { code: 'VALIDATION_ERROR', message: 'Invalid input' } },
           properties: {
             success: { type: 'boolean', example: false },
             error: {
@@ -231,11 +231,11 @@ export const swaggerSpec = swaggerJsdoc({
         },
       },
       responses: {
-        BadRequest: { description: 'Datos inválidos', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
-        Unauthorized: { description: 'Token ausente, inválido o expirado', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
-        Forbidden: { description: 'El rol no tiene permisos', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
-        NotFound: { description: 'Registro no encontrado', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
-        Conflict: { description: 'La operación genera un conflicto', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+        BadRequest: { description: 'Invalid input', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+        Unauthorized: { description: 'Missing, invalid, or expired token', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+        Forbidden: { description: 'The role is not allowed to perform this operation', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+        NotFound: { description: 'Record not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+        Conflict: { description: 'The operation creates a conflict', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
       },
     },
   },

@@ -1,13 +1,13 @@
-# GitFlow y entrega
+# GitFlow and delivery
 
-## Ramas
+## Branches
 
-- `main`: versión estable/entregable.
-- `develop`: integración del trabajo.
-- `feature/<nombre>`: una funcionalidad concreta.
-- `fix/<nombre>`: corrección de un defecto.
+- `main`: stable, deliverable version.
+- `develop`: integration branch.
+- `feature/<name>`: one specific feature.
+- `fix/<name>`: one specific defect correction.
 
-## Inicio recomendado
+## Recommended setup
 
 ```bash
 git init
@@ -18,7 +18,7 @@ git switch -c develop
 git switch -c feature/authentication
 ```
 
-## Conventional Commits útiles
+## Useful Conventional Commits
 
 ```text
 feat(auth): implement JWT authentication
@@ -29,7 +29,7 @@ fix(validation): reject requests without enough stock
 chore(docker): add PostgreSQL compose service
 ```
 
-Haz commits pequeños después de resultados verificables. Antes de entregar:
+Create small commits after verifiable results. Before delivery:
 
 ```bash
 npm run build
@@ -37,4 +37,4 @@ git status
 git log --oneline --decorate -10
 ```
 
-No subas `.env`, `node_modules`, `dist` ni credenciales reales.
+Never commit `.env`, `node_modules`, `dist`, or real credentials.

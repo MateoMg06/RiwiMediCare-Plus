@@ -12,8 +12,8 @@ const seedRouter = Router();
  * /seed/upload:
  *   post:
  *     tags: [Seed]
- *     summary: Carga datos iniciales desde un archivo JSON
- *     description: Procesa usuarios, clínicas, almacenes, medicamentos e inventarios. Solo ADMIN.
+ *     summary: Loads initial data from a JSON file
+ *     description: Processes users, clinics, warehouses, medications, and inventories. ADMIN only.
  *     security: [{ bearerAuth: [] }]
  *     requestBody:
  *       required: true
@@ -25,10 +25,10 @@ const seedRouter = Router();
  *             properties:
  *               file: { type: string, format: binary }
  *     responses:
- *       201: { description: Datos cargados correctamente }
- *       400: { description: "Archivo ausente, inválido o mayor de 1 MB" }
- *       401: { description: Token ausente o inválido }
- *       403: { description: Se requiere rol ADMIN }
+ *       201: { description: Data loaded successfully }
+ *       400: { description: "Missing or invalid file, or file larger than 1 MB" }
+ *       401: { description: Missing or invalid token }
+ *       403: { description: ADMIN role required }
  */
 seedRouter.post('/upload', authenticate, authorize(Role.ADMIN), uploadSeedFile, uploadSeed);
 

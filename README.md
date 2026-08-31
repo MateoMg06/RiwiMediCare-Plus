@@ -1,16 +1,18 @@
 # RiwiMediCare Plus API
 
-API REST para administrar clínicas, almacenes, medicamentos, inventarios y solicitudes de abastecimiento.
+REST API for managing clinics, warehouses, medications, inventories, and medical supply requests.
 
 - Coder: Mateo Mercado
-- Clan: Cohorte 5
-- Repositorio: https://github.com/MateoMg06/RiwiMediCare-Plus
+- Clan: Cohort 5
+- Repository: https://github.com/MateoMg06/RiwiMediCare-Plus
 
-## Tecnologías
+## Technology stack
 
-Node.js 20, Express 5, TypeScript estricto, PostgreSQL, Sequelize 6, JWT, bcrypt, Multer, Swagger/JSDoc, Docker y Git.
+Node.js 20, Express 5, strict TypeScript, PostgreSQL, Sequelize 6, JWT, bcrypt, Multer, Swagger/JSDoc, Docker, and Git.
 
-## Arquitectura
+No automated tests, Jest, or Supertest are included, as requested for this implementation.
+
+## Architecture
 
 ```text
 Routes → Middlewares → Controllers → Services → Repositories → Sequelize → PostgreSQL
@@ -18,30 +20,30 @@ Routes → Middlewares → Controllers → Services → Repositories → Sequeli
 
 ```text
 src/
-├── config/          # Entorno y conexión PostgreSQL
-├── controllers/     # Entrada y salida HTTP
-├── database/seeders # Seeder y JSON de ejemplo
-├── docs/            # Configuración OpenAPI
-├── dto/             # Tipos de entrada
-├── error/           # Error HTTP controlado
-├── middlewares/     # JWT, roles, validación, Multer y errores
-├── models/          # Modelos y asociaciones Sequelize
-├── repositories/    # Consultas a la base de datos
-├── routes/          # Endpoints y JSDoc OpenAPI
-├── services/        # Reglas de negocio
-└── utils/           # JWT, contraseñas y paginación
+├── config/          # Environment and PostgreSQL configuration
+├── controllers/     # HTTP input and output
+├── database/seeders # Seeder script and sample JSON file
+├── docs/            # OpenAPI configuration
+├── dto/             # Typed input contracts
+├── error/           # Controlled HTTP error
+├── middlewares/     # JWT, roles, validation, Multer, and errors
+├── models/          # Sequelize models and associations
+├── repositories/    # Database queries
+├── routes/          # Endpoints and OpenAPI JSDoc
+├── services/        # Business rules
+└── utils/           # JWT, passwords, and pagination
 ```
 
 ## Roles
 
-- `ADMIN`: administra usuarios, clínicas, almacenes, medicamentos, inventarios y solicitudes.
-- `REQUEST_MANAGER`: crea solicitudes, cambia sus estados y consulta la información necesaria.
+- `ADMIN`: manages users, clinics, warehouses, medications, inventories, and requests.
+- `REQUEST_MANAGER`: creates requests, changes their status, and queries the required information.
 
-El registro permite seleccionar cualquiera de los dos roles, como exige el enunciado. Login y registro son públicos; las rutas del dominio requieren JWT.
+Registration allows either role, as required by the assessment. Registration and login are public; domain routes require a JWT.
 
-## Instalación local
+## Local installation
 
-Requisitos: Node.js 20+ y PostgreSQL.
+Requirements: Node.js 20+ and PostgreSQL.
 
 ```bash
 git clone https://github.com/MateoMg06/RiwiMediCare-Plus.git
@@ -51,9 +53,9 @@ cp .env.example .env
 npm run dev
 ```
 
-La API usa `http://localhost:3000/api` y Swagger UI está disponible en `http://localhost:3000/api/docs`.
+The API base URL is `http://localhost:3000/api`. Swagger UI is available at `http://localhost:3000/api/docs`.
 
-## Variables de entorno
+## Environment variables
 
 ```env
 NODE_ENV=development
@@ -70,98 +72,118 @@ JWT_SECRET=replace-with-a-long-random-secret-of-at-least-32-characters
 JWT_EXPIRES_IN=4h
 BCRYPT_ROUNDS=10
 CORS_ORIGIN=*
-ADMIN_NAME=Administrador
+ADMIN_NAME=Administrator
 ADMIN_EMAIL=admin@example.com
 ADMIN_PASSWORD=Admin123*
 ```
 
-No publiques `.env` ni uses las credenciales de ejemplo en producción.
+Never commit `.env` or use the sample credentials in production.
 
 ## Scripts
 
-| Comando | Descripción |
+| Command | Description |
 | --- | --- |
-| `npm run dev` | Ejecuta la API con recarga automática |
-| `npm run typecheck` | Valida TypeScript sin generar archivos |
-| `npm run build` | Compila en `dist/` |
-| `npm start` | Ejecuta la compilación |
-| `npm run db:seed` | Carga los datos iniciales |
+| `npm run dev` | Runs the API with automatic reload |
+| `npm run typecheck` | Checks TypeScript without emitting files |
+| `npm run build` | Compiles the project into `dist/` |
+| `npm start` | Runs the compiled application |
+| `npm run db:seed` | Loads the initial test data |
 
-## Datos iniciales
+## Initial data
 
-### Script local
+### Local seeder script
 
-Con PostgreSQL disponible y `.env` configurado:
+With PostgreSQL available and `.env` configured, run:
 
 ```bash
 npm run db:seed
 ```
 
-Credenciales creadas:
+Seed credentials:
 
-| Rol | Correo | Contraseña |
+| Role | Email | Password |
 | --- | --- | --- |
 | ADMIN | `admin@example.com` | `Admin123*` |
 | REQUEST_MANAGER | `manager@riwimedicare.com` | `Manager123*` |
 
-Los valores del administrador pueden cambiarse con `ADMIN_NAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
+The administrator values can be changed through `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
 
-### Endpoint con Multer
+### JSON upload endpoint
 
-1. Inicia sesión como `ADMIN`.
-2. Abre Swagger y autoriza el JWT.
-3. Ejecuta `POST /api/seed/upload` como `multipart/form-data`.
-4. Adjunta [seed-data.example.json](src/database/seeders/seed-data.example.json) en el campo `file`.
+1. Log in as `ADMIN`.
+2. Open Swagger UI and authorize the JWT.
+3. Execute `POST /api/seed/upload` as `multipart/form-data`.
+4. Attach [seed-data.example.json](src/database/seeders/seed-data.example.json) using the `file` field.
 
-El archivo admite las colecciones `users`, `clinics`, `warehouses`, `medications` e `inventories`. Los inventarios relacionan datos mediante `warehouseName` y `medicationCode`.
+The JSON accepts `users`, `clinics`, `warehouses`, `medications`, and `inventories`. Inventory entries reference their parents through `warehouseName` and `medicationCode`.
 
 ## Endpoints
 
-Todas las rutas mostradas tienen el prefijo `/api`.
+All routes below use the `/api` prefix.
 
-| Método | Ruta | Acceso |
+| Method | Route | Access |
 | --- | --- | --- |
-| POST | `/auth/register` | Público |
-| POST | `/auth/login` | Público |
-| GET | `/auth/me` | Autenticado |
+| POST | `/auth/register` | Public |
+| POST | `/auth/login` | Public |
+| GET | `/auth/me` | Authenticated |
 | GET | `/users` | ADMIN |
 | PATCH | `/users/:id/role` | ADMIN |
 | DELETE | `/users/:id` | ADMIN |
-| GET | `/clinics`, `/clinics/:id` | Autenticado |
+| GET | `/clinics`, `/clinics/:id` | Authenticated |
 | POST/PATCH/DELETE | `/clinics` / `/clinics/:id` | ADMIN |
-| GET | `/warehouses`, `/warehouses/:id` | Autenticado |
+| GET | `/warehouses`, `/warehouses/:id` | Authenticated |
 | POST/PATCH/DELETE | `/warehouses` / `/warehouses/:id` | ADMIN |
-| GET | `/medications`, `/medications/:id` | Autenticado |
+| GET | `/medications`, `/medications/:id` | Authenticated |
 | POST/PATCH/DELETE | `/medications` / `/medications/:id` | ADMIN |
-| GET | `/inventories`, `/inventories/:id` | Autenticado |
+| GET | `/inventories`, `/inventories/:id` | Authenticated |
 | POST/PATCH/DELETE | `/inventories` / `/inventories/:id` | ADMIN |
-| GET | `/supply-requests` | Autenticado |
-| GET | `/supply-requests/active` | Autenticado |
-| GET | `/supply-requests/clinic/:clinicId/history` | Autenticado |
-| GET | `/supply-requests/:id` | Autenticado |
+| GET | `/supply-requests` | Authenticated |
+| GET | `/supply-requests/active` | Authenticated |
+| GET | `/supply-requests/clinic/:clinicId/history` | Authenticated |
+| GET | `/supply-requests/:id` | Authenticated |
 | POST | `/supply-requests` | ADMIN, REQUEST_MANAGER |
 | PATCH | `/supply-requests/:id/status` | ADMIN, REQUEST_MANAGER |
 | PATCH/DELETE | `/supply-requests/:id` | ADMIN |
 | POST | `/seed/upload` | ADMIN |
 
-Swagger documenta cuerpos, parámetros, filtros, ejemplos y respuestas de error.
+Swagger documents request bodies, parameters, filters, examples, and error responses.
 
-## Reglas de negocio
+## Business rules
 
-- No se repiten clínicas por NIT, medicamentos por código ni inventarios por almacén/medicamento.
-- Las cantidades solicitadas son enteros mayores que cero.
-- Crear una solicitud exige clínica, almacén, medicamento e inventario activos.
-- El inventario se reserva dentro de una transacción al crear la solicitud.
-- Cancelar una solicitud antes del despacho restaura el inventario.
-- Transiciones permitidas:
+- Clinic NITs, medication codes, and warehouse names are unique.
+- A warehouse can have only one inventory row for each medication.
+- Requested quantities must be positive integers.
+- Creating a request requires active clinic, warehouse, medication, and inventory records.
+- Inventory is reserved inside a database transaction when a request is created.
+- Cancelling a request before dispatch restores the reserved stock.
+- Allowed transitions are:
 
 ```text
 PENDING → APPROVED → DISPATCHED → DELIVERED
     └──────────────→ CANCELLED
 ```
 
-- Las eliminaciones son lógicas mediante `isActive`.
-- Los errores esperados usan estados `400`, `401`, `403`, `404` y `409`.
+- Deletions are logical through `isActive`.
+- Expected errors use HTTP status codes `400`, `401`, `403`, `404`, and `409`.
+
+## Database normalization
+
+The relational model complies with first, second, and third normal form:
+
+- **1NF:** every column stores one atomic value; there are no arrays or repeating groups.
+- **2NF:** each table uses a primary key, and every non-key field depends on the complete candidate key. In `inventories`, `quantity` depends on the unique `(warehouseId, medicationId)` pair.
+- **3NF:** users, clinics, warehouses, medications, inventories, and requests are stored independently. Transaction records reference master data through foreign keys instead of duplicating names, NITs, codes, or locations.
+
+`SupplyRequest.status` represents the business lifecycle, while `isActive` supports logical deletion. They describe different facts and are not redundant. A clinic stores one responsible contact profile; those atomic contact fields depend directly on the clinic key.
+
+Important constraints and indexes:
+
+- Unique: `users.email`, `clinics.nit`, `warehouses.name`, `medications.code`.
+- Composite unique: `inventories(warehouse_id, medication_id)`.
+- Indexed foreign keys: clinic, medication, warehouse, and requesting user on supply requests.
+- Indexed filters: roles, request status, and logical activity flags.
+
+See [docs/DIAGRAMS.md](docs/DIAGRAMS.md) for the entity relationship diagram and DBML definition.
 
 ## Docker
 
@@ -171,21 +193,21 @@ docker compose up --build -d
 docker compose logs -f api
 ```
 
-La API se publica en `localhost:3000` y PostgreSQL en `localhost:5436`. Dentro de la red Docker, la API se conecta a `db:5432`.
+The API is exposed on `localhost:3000`, and PostgreSQL is exposed on `localhost:5436`. Inside Docker, the API connects to `db:5432` through the internal network.
 
-Ejecutar el seeder dentro del contenedor:
+Run the seeder inside the API container:
 
 ```bash
 docker compose exec api node dist/src/database/seeders/seed.js
 ```
 
-Detener sin borrar los datos:
+Stop the containers without deleting PostgreSQL data:
 
 ```bash
 docker compose down
 ```
 
-Para eliminar también el volumen PostgreSQL:
+Delete the containers and PostgreSQL volume:
 
 ```bash
 docker compose down -v
@@ -193,19 +215,19 @@ docker compose down -v
 
 ## Swagger
 
-1. Abre `http://localhost:3000/api/docs`.
-2. Ejecuta `/auth/login`.
-3. Copia el token de la respuesta.
-4. Pulsa **Authorize** e ingresa el token.
-5. Prueba las rutas protegidas desde la misma interfaz.
+1. Open `http://localhost:3000/api/docs`.
+2. Execute `/auth/login`.
+3. Copy the token from the response.
+4. Select **Authorize** and enter the token.
+5. Execute protected routes from the same interface.
 
-La especificación JSON está disponible en `http://localhost:3000/api/docs.json`.
+The OpenAPI JSON document is available at `http://localhost:3000/api/docs.json`.
 
 ## GitFlow
 
-Ramas utilizadas: `main`, `develop`, `feature/*`, `refactor/*` y `docs/*`. Los commits siguen Conventional Commits.
+The project uses `main`, `develop`, `feature/*`, `refactor/*`, and `docs/*` branches. Commits follow Conventional Commits.
 
-Antes de entregar:
+Before delivery:
 
 ```bash
 npm run typecheck
@@ -213,5 +235,3 @@ npm run build
 git status
 git log --oneline --decorate -10
 ```
-
-Los diagramas de arquitectura y base de datos están en [docs/DIAGRAMS.md](docs/DIAGRAMS.md).

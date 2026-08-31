@@ -13,13 +13,13 @@ userRouter.use(authenticate, authorize(Role.ADMIN));
  * /users:
  *   get:
  *     tags: [Users]
- *     summary: Lista usuarios (solo ADMIN)
+ *     summary: Lists users (ADMIN only)
  *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - { in: query, name: page, schema: { type: integer, default: 1 } }
  *       - { in: query, name: limit, schema: { type: integer, default: 10 } }
  *     responses:
- *       200: { description: Lista paginada }
+ *       200: { description: Paginated list }
  *       403: { $ref: '#/components/responses/Forbidden' }
  */
 userRouter.get('/', validatePaginationQuery, listUsers);
@@ -29,7 +29,7 @@ userRouter.get('/', validatePaginationQuery, listUsers);
  * /users/{id}/role:
  *   patch:
  *     tags: [Users]
- *     summary: Cambia el rol de un usuario (solo ADMIN)
+ *     summary: Changes a user's role (ADMIN only)
  *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - { $ref: '#/components/parameters/Id' }
@@ -42,7 +42,7 @@ userRouter.get('/', validatePaginationQuery, listUsers);
  *             required: [role]
  *             properties: { role: { type: string, enum: [ADMIN, REQUEST_MANAGER] } }
  *     responses:
- *       200: { description: Rol actualizado }
+ *       200: { description: Role updated }
  */
 userRouter.patch(
   '/:id/role',
@@ -56,11 +56,11 @@ userRouter.patch(
  * /users/{id}:
  *   delete:
  *     tags: [Users]
- *     summary: Elimina un usuario (solo ADMIN)
+ *     summary: Deactivates a user (ADMIN only)
  *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - { $ref: '#/components/parameters/Id' }
  *     responses:
- *       204: { description: Usuario eliminado }
+ *       204: { description: User deactivated }
  */
 userRouter.delete('/:id', validateId, deleteUser);

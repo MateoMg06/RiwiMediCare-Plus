@@ -1,10 +1,10 @@
 /**
- * Seeder de RiwiMediCare Plus
+ * RiwiMediCare Plus Data Seeder
  * ---------------------------
- * Popula la base de datos con usuarios, clínicas, almacenes,
- * medicamentos e inventarios listos para probar la API.
+ * Populates the database with users, clinics, warehouses,
+ * medications, and inventories ready for API testing.
  *
- * Ejecutar: npm run db:seed
+ * Run: npm run db:seed
  */
 
 import { sequelize } from '../../config/database';
@@ -20,7 +20,7 @@ async function seed(): Promise<void> {
     await sequelize.sync({ alter: true });
     console.log('✓ Base de datos sincronizada');
 
-    // 1. CREAR USUARIOS
+    // 1. CREATE USERS
     console.log('\nCreando usuarios...');
     const [admin] = await User.scope('withPassword').findOrCreate({
       where: { email: env.ADMIN_EMAIL },
@@ -44,7 +44,7 @@ async function seed(): Promise<void> {
     });
     console.log(`✓ 2 usuarios disponibles (IDs: ${admin.id}, ${manager.id})`);
 
-    // 2. CREAR CLÍNICAS
+    // 2. CREATE CLINICS
     console.log('\nCreando clínicas...');
     const [clinicNorth] = await Clinic.findOrCreate({
       where: { nit: '901001001-1' },
@@ -70,7 +70,7 @@ async function seed(): Promise<void> {
     });
     console.log(`✓ 2 clínicas disponibles (IDs: ${clinicNorth.id}, ${clinicCenter.id})`);
 
-    // 3. CREAR ALMACENES
+    // 3. CREATE WAREHOUSES
     console.log('\nCreando almacenes...');
     const [mainWarehouse] = await Warehouse.findOrCreate({
       where: { name: 'Almacén Central' },
@@ -82,7 +82,7 @@ async function seed(): Promise<void> {
     });
     console.log(`✓ 2 almacenes disponibles (IDs: ${mainWarehouse.id}, ${northWarehouse.id})`);
 
-    // 4. CREAR MEDICAMENTOS
+    // 4. CREATE MEDICATIONS
     console.log('\nCreando medicamentos...');
     const [acetaminophen] = await Medication.findOrCreate({
       where: { code: 'MED-001' },
@@ -98,7 +98,7 @@ async function seed(): Promise<void> {
     });
     console.log('✓ 3 medicamentos disponibles');
 
-    // 5. CREAR INVENTARIOS
+    // 5. CREATE INVENTORIES
     console.log('\nCreando inventarios...');
     const inventories = [
       { warehouseId: mainWarehouse.id, medicationId: acetaminophen.id, quantity: 500 },

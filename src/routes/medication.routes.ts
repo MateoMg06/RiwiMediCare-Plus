@@ -18,20 +18,20 @@ const medicationRouter = Router();
  * /medications:
  *   get:
  *     tags: [Medications]
- *     summary: Lista los medicamentos activos
+ *     summary: Lists active medications
  *     security: [{ bearerAuth: [] }]
  *     responses:
- *       200: { description: Lista de medicamentos }
+ *       200: { description: Medication list }
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *   post:
  *     tags: [Medications]
- *     summary: Crea un medicamento (ADMIN)
+ *     summary: Creates a medication (ADMIN)
  *     security: [{ bearerAuth: [] }]
  *     requestBody:
  *       required: true
  *       content: { application/json: { schema: { $ref: '#/components/schemas/MedicationInput' } } }
  *     responses:
- *       201: { description: Medicamento creado }
+ *       201: { description: Medication created }
  *       400: { $ref: '#/components/responses/BadRequest' }
  *       409: { $ref: '#/components/responses/Conflict' }
  */
@@ -44,31 +44,31 @@ medicationRouter.post('/', authorize(Role.ADMIN), validateMedication, createMedi
  * /medications/{id}:
  *   get:
  *     tags: [Medications]
- *     summary: Consulta un medicamento
+ *     summary: Gets a medication
  *     security: [{ bearerAuth: [] }]
  *     parameters: [{ $ref: '#/components/parameters/Id' }]
  *     responses:
- *       200: { description: Medicamento encontrado }
+ *       200: { description: Medication found }
  *       404: { $ref: '#/components/responses/NotFound' }
  *   patch:
  *     tags: [Medications]
- *     summary: Actualiza un medicamento (ADMIN)
+ *     summary: Updates a medication (ADMIN)
  *     security: [{ bearerAuth: [] }]
  *     parameters: [{ $ref: '#/components/parameters/Id' }]
  *     requestBody:
  *       required: true
  *       content: { application/json: { schema: { $ref: '#/components/schemas/MedicationUpdate' } } }
  *     responses:
- *       200: { description: Medicamento actualizado }
+ *       200: { description: Medication updated }
  *       400: { $ref: '#/components/responses/BadRequest' }
  *       409: { $ref: '#/components/responses/Conflict' }
  *   delete:
  *     tags: [Medications]
- *     summary: Desactiva un medicamento (ADMIN)
+ *     summary: Deactivates a medication (ADMIN)
  *     security: [{ bearerAuth: [] }]
  *     parameters: [{ $ref: '#/components/parameters/Id' }]
  *     responses:
- *       204: { description: Medicamento desactivado }
+ *       204: { description: Medication deactivated }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
 medicationRouter.get('/:id', validateId, getMedication);

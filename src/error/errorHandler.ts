@@ -1,6 +1,6 @@
 /**
- * Error controlado de la aplicación.
- * Permite lanzar desde los services un mensaje junto con su estado HTTP.
+ * Controlled application error.
+ * Allows services to throw a message together with its HTTP status.
  */
 class errorhandler extends Error {
   public estado: number;

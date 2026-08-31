@@ -15,7 +15,7 @@ const toPublicUser = (user: User) => ({
   updatedAt: user.updatedAt,
 });
 
-/** Centraliza registro, credenciales y emisión de JWT. */
+/** Handles registration, credentials, and JWT issuance. */
 export class AuthService {
   async register(input: RegisterDto) {
     const existing = await userRepository.findByEmail(input.email);
