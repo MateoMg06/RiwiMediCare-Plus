@@ -1,8 +1,8 @@
 {
-  "name": "backend-exam-template",
+  "name": "riwimedicare-plus-api",
   "version": "1.0.0",
   "private": true,
-  "description": "Plantilla reutilizable para pruebas de desempeño backend con Node.js, TypeScript, Express, Sequelize y PostgreSQL.",
+  "description": "API REST para solicitudes de abastecimiento de RiwiMediCare Plus.",
   "main": "dist/src/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",

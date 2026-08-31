@@ -1,10 +1,10 @@
 services:
   db:
     image: postgres:15-alpine
-    container_name: exam-postgres
+    container_name: riwimedicare-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-exam_db}
+      POSTGRES_DB: ${POSTGRES_DB:-riwimedicare_plus}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     # PostgreSQL escucha en 5432 dentro del contenedor.
@@ -13,19 +13,15 @@ services:
       - "5436:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-exam_db}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+    networks:
+      - medicare_network
 
   api:
     build: .
-    container_name: exam-api
+    container_name: riwimedicare-api
     restart: unless-stopped
     depends_on:
-      db:
-        condition: service_healthy
+      - db
     environment:
       NODE_ENV: production
       PORT: 3000
@@ -33,7 +29,7 @@ services:
       POSTGRES_HOST: db
       # La API se conecta por la red interna: db:5432.
       POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB:-exam_db}
+      POSTGRES_DB: ${POSTGRES_DB:-riwimedicare_plus}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       DB_LOGGING: "false"
@@ -44,6 +40,12 @@ services:
       CORS_ORIGIN: "*"
     ports:
       - "3000:3000"
+    networks:
+      - medicare_network
 
 volumes:
   postgres_data:
+
+networks:
+  medicare_network:
+    driver: bridge

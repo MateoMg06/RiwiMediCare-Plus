@@ -11,7 +11,7 @@ export const env = {
   API_PREFIX: process.env.API_PREFIX || '/api',
   POSTGRES_HOST: process.env.POSTGRES_HOST || 'localhost',
   POSTGRES_PORT: numberValue(process.env.POSTGRES_PORT, 5432),
-  POSTGRES_DB: process.env.POSTGRES_DB || 'exam_db',
+  POSTGRES_DB: process.env.POSTGRES_DB || 'riwimedicare_plus',
   POSTGRES_USER: process.env.POSTGRES_USER || 'postgres',
   POSTGRES_PASSWORD: process.env.POSTGRES_PASSWORD || 'postgres',
   DB_LOGGING: process.env.DB_LOGGING === 'true',
