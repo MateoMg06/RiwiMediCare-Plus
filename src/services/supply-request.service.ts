@@ -3,6 +3,7 @@ import {
   SupplyRequestQueryDto,
   UpdateSupplyRequestDto,
 } from '../dto/supply-request.dto';
+import { Transaction } from 'sequelize';
 import { AppError } from '../errors/AppError';
 import { SupplyRequest } from '../models';
 import { SupplyRequestStatus } from '../models/SupplyRequest';
@@ -22,7 +23,7 @@ const transitions: Record<SupplyRequestStatus, SupplyRequestStatus[]> = {
 };
 
 export class SupplyRequestService {
-  async create(input: CreateSupplyRequestDto, requestedById: string) {
+  async create(input: CreateSupplyRequestDto, requestedById: number) {
     await this.assertReferences(input);
     const id = await supplyRequestRepository.runInTransaction(async (transaction) => {
       const inventory = await inventoryRepository.findByPair(
@@ -48,20 +49,20 @@ export class SupplyRequestService {
     return { data: rows, meta: getPaginationMeta(count, query.page, query.limit) };
   }
 
-  async historyByClinic(clinicId: string, query: SupplyRequestQueryDto) {
+  async historyByClinic(clinicId: number, query: SupplyRequestQueryDto) {
     if (!(await clinicRepository.findById(clinicId))) {
       throw new AppError(404, 'Clínica no encontrada', 'CLINIC_NOT_FOUND');
     }
     return this.list({ ...query, clinicId });
   }
 
-  async getById(id: string) {
+  async getById(id: number) {
     const request = await supplyRequestRepository.findById(id);
     if (!request) throw new AppError(404, 'Solicitud no encontrada', 'REQUEST_NOT_FOUND');
     return request;
   }
 
-  async update(id: string, input: UpdateSupplyRequestDto) {
+  async update(id: number, input: UpdateSupplyRequestDto) {
     await this.assertReferences(input);
     await supplyRequestRepository.runInTransaction(async (transaction) => {
       const request = await this.getForUpdate(id, transaction);
@@ -114,7 +115,7 @@ export class SupplyRequestService {
     return this.getById(id);
   }
 
-  async updateStatus(id: string, status: SupplyRequestStatus) {
+  async updateStatus(id: number, status: SupplyRequestStatus) {
     await supplyRequestRepository.runInTransaction(async (transaction) => {
       const request = await this.getForUpdate(id, transaction);
       if (!transitions[request.status].includes(status)) {
@@ -132,7 +133,7 @@ export class SupplyRequestService {
     return this.getById(id);
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(id: number): Promise<void> {
     await supplyRequestRepository.runInTransaction(async (transaction) => {
       const request = await this.getForUpdate(id, transaction);
       if ([SupplyRequestStatus.PENDING, SupplyRequestStatus.APPROVED].includes(request.status)) {
@@ -163,7 +164,7 @@ export class SupplyRequestService {
     }
   }
 
-  private async getForUpdate(id: string, transaction: Parameters<typeof supplyRequestRepository.findForUpdate>[1]) {
+  private async getForUpdate(id: number, transaction: Transaction) {
     const request = await supplyRequestRepository.findForUpdate(id, transaction);
     if (!request) throw new AppError(404, 'Solicitud no encontrada', 'REQUEST_NOT_FOUND');
     return request;
@@ -171,7 +172,7 @@ export class SupplyRequestService {
 
   private async restoreInventory(
     request: SupplyRequest,
-    transaction: Parameters<typeof inventoryRepository.findByPair>[2],
+    transaction: Transaction,
   ): Promise<void> {
     const inventory = await inventoryRepository.findByPair(
       request.warehouseId,
@@ -191,3 +192,4 @@ export class SupplyRequestService {
 }
 
 export const supplyRequestService = new SupplyRequestService();
+export default supplyRequestService;

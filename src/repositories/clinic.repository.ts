@@ -33,3 +33,4 @@ export class ClinicRepository {
 }
 
 export const clinicRepository = new ClinicRepository();
+export default clinicRepository;

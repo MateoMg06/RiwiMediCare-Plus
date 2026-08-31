@@ -1,12 +1,18 @@
 import { Router } from 'express';
 import { authRouter } from './auth.routes';
-import { categoryRouter } from './category.routes';
-import { resourceRouter } from './resource.routes';
+import clinicRouter from './clinic.routes';
+import inventoryRouter from './inventory.routes';
+import medicationRouter from './medication.routes';
+import supplyRequestRouter from './supply-request.routes';
 import { userRouter } from './user.routes';
+import warehouseRouter from './warehouse.routes';
 
 export const apiRouter = Router();
 
 apiRouter.use('/auth', authRouter);
 apiRouter.use('/users', userRouter);
-apiRouter.use('/categories', categoryRouter);
-apiRouter.use('/resources', resourceRouter);
+apiRouter.use('/clinics', clinicRouter);
+apiRouter.use('/warehouses', warehouseRouter);
+apiRouter.use('/medications', medicationRouter);
+apiRouter.use('/inventories', inventoryRouter);
+apiRouter.use('/supply-requests', supplyRequestRouter);

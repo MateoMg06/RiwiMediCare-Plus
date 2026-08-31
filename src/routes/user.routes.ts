@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import { UserController } from '../controllers/user.controller';
+import { deleteUser, listUsers, updateUserRole } from '../controllers/user.controller';
 import { authenticate } from '../middlewares/auth.middleware';
 import { authorize } from '../middlewares/role.middleware';
-import { validateId, validateRole } from '../middlewares/validation.middleware';
+import { validateId, validatePaginationQuery, validateRole } from '../middlewares/validation.middleware';
 import { Role } from '../models/User';
 
 export const userRouter = Router();
@@ -22,7 +22,7 @@ userRouter.use(authenticate, authorize(Role.ADMIN));
  *       200: { description: Lista paginada }
  *       403: { $ref: '#/components/responses/Forbidden' }
  */
-userRouter.get('/', UserController.list);
+userRouter.get('/', validatePaginationQuery, listUsers);
 
 /**
  * @openapi
@@ -48,7 +48,7 @@ userRouter.patch(
   '/:id/role',
   validateId,
   validateRole,
-  UserController.updateRole,
+  updateUserRole,
 );
 
 /**
@@ -63,4 +63,4 @@ userRouter.patch(
  *     responses:
  *       204: { description: Usuario eliminado }
  */
-userRouter.delete('/:id', validateId, UserController.delete);
+userRouter.delete('/:id', validateId, deleteUser);

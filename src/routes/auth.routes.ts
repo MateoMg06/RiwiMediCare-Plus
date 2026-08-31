@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { AuthController } from '../controllers/auth.controller';
+import { getProfile, login, register } from '../controllers/auth.controller';
 import { authenticate } from '../middlewares/auth.middleware';
 import { validateLogin, validateRegister } from '../middlewares/validation.middleware';
 
@@ -21,7 +21,7 @@ export const authRouter = Router();
  *       400: { description: Datos inválidos }
  *       409: { description: El correo ya existe }
  */
-authRouter.post('/register', validateRegister, AuthController.register);
+authRouter.post('/register', validateRegister, register);
 
 /**
  * @openapi
@@ -38,7 +38,7 @@ authRouter.post('/register', validateRegister, AuthController.register);
  *       200: { description: Sesión iniciada }
  *       401: { description: Credenciales incorrectas }
  */
-authRouter.post('/login', validateLogin, AuthController.login);
+authRouter.post('/login', validateLogin, login);
 
 /**
  * @openapi
@@ -51,4 +51,4 @@ authRouter.post('/login', validateLogin, AuthController.login);
  *       200: { description: Perfil actual }
  *       401: { $ref: '#/components/responses/Unauthorized' }
  */
-authRouter.get('/me', authenticate, AuthController.me);
+authRouter.get('/me', authenticate, getProfile);

@@ -1,27 +1,49 @@
-import { Request, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import { CreateWarehouseDto, UpdateWarehouseDto } from '../dto/warehouse.dto';
-import { warehouseService } from '../services/warehouse.service';
+import warehouseService from '../services/warehouse.service';
 
-export class WarehouseController {
-  static async create(req: Request, res: Response): Promise<void> {
-    res.status(201).json({ success: true, data: await warehouseService.create(req.body as CreateWarehouseDto) });
+export const createWarehouse = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const warehouse = await warehouseService.create(req.body as CreateWarehouseDto);
+    res.status(201).json({ success: true, data: warehouse });
+  } catch (error) {
+    next(error);
   }
+};
 
-  static async list(_req: Request, res: Response): Promise<void> {
-    res.json({ success: true, data: await warehouseService.list() });
+export const listWarehouses = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    res.status(200).json({ success: true, data: await warehouseService.list() });
+  } catch (error) {
+    next(error);
   }
+};
 
-  static async getById(req: Request, res: Response): Promise<void> {
-    res.json({ success: true, data: await warehouseService.getById(String(req.params.id)) });
+export const getWarehouse = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const id = parseInt(req.params.id as string, 10);
+    res.status(200).json({ success: true, data: await warehouseService.getById(id) });
+  } catch (error) {
+    next(error);
   }
+};
 
-  static async update(req: Request, res: Response): Promise<void> {
-    const data = await warehouseService.update(String(req.params.id), req.body as UpdateWarehouseDto);
-    res.json({ success: true, data });
+export const updateWarehouse = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const id = parseInt(req.params.id as string, 10);
+    const warehouse = await warehouseService.update(id, req.body as UpdateWarehouseDto);
+    res.status(200).json({ success: true, data: warehouse });
+  } catch (error) {
+    next(error);
   }
+};
 
-  static async delete(req: Request, res: Response): Promise<void> {
-    await warehouseService.delete(String(req.params.id));
+export const deleteWarehouse = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const id = parseInt(req.params.id as string, 10);
+    await warehouseService.delete(id);
     res.status(204).send();
+  } catch (error) {
+    next(error);
   }
-}
+};

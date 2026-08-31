@@ -28,3 +28,4 @@ export class MedicationRepository {
 }
 
 export const medicationRepository = new MedicationRepository();
+export default medicationRepository;

@@ -36,7 +36,7 @@ export class AuthService {
     return this.buildSession(user);
   }
 
-  async me(id: string) {
+  async me(id: number) {
     const user = await userRepository.findById(id);
     if (!user) throw new AppError(404, 'Usuario no encontrado', 'USER_NOT_FOUND');
     return toPublicUser(user);
@@ -49,3 +49,4 @@ export class AuthService {
 }
 
 export const authService = new AuthService();
+export default authService;

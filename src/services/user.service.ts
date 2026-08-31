@@ -9,7 +9,7 @@ export class UserService {
     return { data: rows, meta: getPaginationMeta(count, page, limit) };
   }
 
-  async updateRole(id: string, role: Role, currentUserId: string) {
+  async updateRole(id: number, role: Role, currentUserId: number) {
     if (id === currentUserId) {
       throw new AppError(409, 'No puedes cambiar tu propio rol', 'SELF_ROLE_CHANGE');
     }
@@ -18,7 +18,7 @@ export class UserService {
     return userRepository.updateRole(user, role);
   }
 
-  async delete(id: string, currentUserId: string) {
+  async delete(id: number, currentUserId: number) {
     if (id === currentUserId) {
       throw new AppError(409, 'No puedes eliminar tu propia cuenta', 'SELF_DELETE');
     }
@@ -29,3 +29,4 @@ export class UserService {
 }
 
 export const userService = new UserService();
+export default userService;

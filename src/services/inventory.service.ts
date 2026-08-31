@@ -23,21 +23,21 @@ export class InventoryService {
     return { data: rows, meta: getPaginationMeta(count, query.page, query.limit) };
   }
 
-  async getById(id: string) {
+  async getById(id: number) {
     const inventory = await inventoryRepository.findById(id);
     if (!inventory) throw new AppError(404, 'Inventario no encontrado', 'INVENTORY_NOT_FOUND');
     return inventory;
   }
 
-  async update(id: string, input: UpdateInventoryDto) {
+  async update(id: number, input: UpdateInventoryDto) {
     return inventoryRepository.update(await this.getById(id), input);
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(id: number): Promise<void> {
     await inventoryRepository.deactivate(await this.getById(id));
   }
 
-  private async assertReferences(warehouseId: string, medicationId: string): Promise<void> {
+  private async assertReferences(warehouseId: number, medicationId: number): Promise<void> {
     if (!(await warehouseRepository.findById(warehouseId))) {
       throw new AppError(404, 'Almacén no encontrado', 'WAREHOUSE_NOT_FOUND');
     }
@@ -48,3 +48,4 @@ export class InventoryService {
 }
 
 export const inventoryService = new InventoryService();
+export default inventoryService;

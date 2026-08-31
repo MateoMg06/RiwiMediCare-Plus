@@ -14,13 +14,13 @@ export class ClinicService {
     return clinicRepository.findAll();
   }
 
-  async getById(id: string) {
+  async getById(id: number) {
     const clinic = await clinicRepository.findById(id);
     if (!clinic) throw new AppError(404, 'Clínica no encontrada', 'CLINIC_NOT_FOUND');
     return clinic;
   }
 
-  async update(id: string, input: UpdateClinicDto) {
+  async update(id: number, input: UpdateClinicDto) {
     const clinic = await this.getById(id);
     if (input.nit && input.nit !== clinic.nit) {
       if (await clinicRepository.findByNit(input.nit)) {
@@ -30,9 +30,10 @@ export class ClinicService {
     return clinicRepository.update(clinic, input);
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(id: number): Promise<void> {
     await clinicRepository.deactivate(await this.getById(id));
   }
 }
 
 export const clinicService = new ClinicService();
+export default clinicService;

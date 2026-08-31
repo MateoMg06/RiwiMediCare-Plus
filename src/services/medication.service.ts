@@ -14,7 +14,7 @@ export class MedicationService {
     return medicationRepository.findAll();
   }
 
-  async getById(id: string) {
+  async getById(id: number) {
     const medication = await medicationRepository.findById(id);
     if (!medication) {
       throw new AppError(404, 'Medicamento no encontrado', 'MEDICATION_NOT_FOUND');
@@ -22,7 +22,7 @@ export class MedicationService {
     return medication;
   }
 
-  async update(id: string, input: UpdateMedicationDto) {
+  async update(id: number, input: UpdateMedicationDto) {
     const medication = await this.getById(id);
     if (input.code && input.code !== medication.code) {
       if (await medicationRepository.findByCode(input.code)) {
@@ -32,9 +32,10 @@ export class MedicationService {
     return medicationRepository.update(medication, input);
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(id: number): Promise<void> {
     await medicationRepository.deactivate(await this.getById(id));
   }
 }
 
 export const medicationService = new MedicationService();
+export default medicationService;

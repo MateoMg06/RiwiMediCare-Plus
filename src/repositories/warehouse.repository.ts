@@ -28,3 +28,4 @@ export class WarehouseRepository {
 }
 
 export const warehouseRepository = new WarehouseRepository();
+export default warehouseRepository;

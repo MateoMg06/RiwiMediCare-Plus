@@ -4,10 +4,11 @@ import { SupplyRequestStatus } from '../models/SupplyRequest';
 import { Role } from '../models/User';
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const fail = (message: string): AppError => new AppError(400, message, 'VALIDATION_ERROR');
 const isText = (value: unknown, min = 1): value is string =>
   typeof value === 'string' && value.trim().length >= min;
+const isPositiveInteger = (value: unknown): boolean =>
+  Number.isInteger(Number(value)) && Number(value) > 0;
 
 const validateBodyFields = (
   req: Request,
@@ -44,13 +45,13 @@ const normalizeOptionalText = (req: Request, fields: string[]): void => {
 };
 
 export const validateId = (req: Request, _res: Response, next: NextFunction): void => {
-  if (!uuidRegex.test(String(req.params.id))) return next(fail('El id debe ser un UUID válido'));
+  if (!isPositiveInteger(req.params.id)) return next(fail('El id debe ser un entero positivo'));
   next();
 };
 
 export const validateClinicId = (req: Request, _res: Response, next: NextFunction): void => {
-  if (!uuidRegex.test(String(req.params.clinicId))) {
-    return next(fail('clinicId debe ser un UUID válido'));
+  if (!isPositiveInteger(req.params.clinicId)) {
+    return next(fail('clinicId debe ser un entero positivo'));
   }
   next();
 };
@@ -139,8 +140,8 @@ export const validateInventory = (req: Request, _res: Response, next: NextFuncti
   const required = update ? ['quantity'] : ['warehouseId', 'medicationId', 'quantity'];
   const allowed = update ? ['quantity'] : required;
   if (!validateBodyFields(req, next, allowed, required)) return;
-  if (!update && !uuidRegex.test(req.body.warehouseId)) return next(fail('warehouseId debe ser un UUID válido'));
-  if (!update && !uuidRegex.test(req.body.medicationId)) return next(fail('medicationId debe ser un UUID válido'));
+  if (!update && (typeof req.body.warehouseId !== 'number' || !isPositiveInteger(req.body.warehouseId))) return next(fail('warehouseId debe ser un entero positivo'));
+  if (!update && (typeof req.body.medicationId !== 'number' || !isPositiveInteger(req.body.medicationId))) return next(fail('medicationId debe ser un entero positivo'));
   if (!Number.isInteger(Number(req.body.quantity)) || Number(req.body.quantity) < 0) return next(fail('La cantidad debe ser un entero mayor o igual a cero'));
   req.body.quantity = Number(req.body.quantity);
   next();
@@ -148,18 +149,20 @@ export const validateInventory = (req: Request, _res: Response, next: NextFuncti
 
 export const validateInventoryQuery = (req: Request, _res: Response, next: NextFunction): void => {
   for (const field of ['warehouseId', 'medicationId']) {
-    if (req.query[field] !== undefined && !uuidRegex.test(String(req.query[field]))) return next(fail(`${field} debe ser un UUID válido`));
+    if (req.query[field] !== undefined && !isPositiveInteger(req.query[field])) return next(fail(`${field} debe ser un entero positivo`));
   }
   next();
 };
 
 export const validateSupplyRequest = (req: Request, _res: Response, next: NextFunction): void => {
-  const allowed = ['clinicId', 'medicationId', 'warehouseId', 'quantity', 'status', 'notes'];
   const update = req.method === 'PATCH';
+  const allowed = update
+    ? ['clinicId', 'medicationId', 'warehouseId', 'quantity', 'notes']
+    : ['clinicId', 'medicationId', 'warehouseId', 'quantity', 'status', 'notes'];
   const required = update ? [] : ['clinicId', 'medicationId', 'warehouseId', 'quantity'];
   if (!validateBodyFields(req, next, allowed, required)) return;
   for (const field of ['clinicId', 'medicationId', 'warehouseId']) {
-    if (req.body[field] !== undefined && !uuidRegex.test(req.body[field])) return next(fail(`${field} debe ser un UUID válido`));
+    if (req.body[field] !== undefined && (typeof req.body[field] !== 'number' || !isPositiveInteger(req.body[field]))) return next(fail(`${field} debe ser un entero positivo`));
   }
   if (req.body.quantity !== undefined && (!Number.isInteger(Number(req.body.quantity)) || Number(req.body.quantity) <= 0)) return next(fail('La cantidad solicitada debe ser un entero mayor que cero'));
   if (req.body.status !== undefined && req.body.status !== SupplyRequestStatus.PENDING) return next(fail('El estado inicial solo puede ser PENDING'));
@@ -178,7 +181,7 @@ export const validateSupplyRequestStatus = (req: Request, _res: Response, next: 
 export const validateSupplyRequestQuery = (req: Request, _res: Response, next: NextFunction): void => {
   if (req.query.status !== undefined && !Object.values(SupplyRequestStatus).includes(req.query.status as SupplyRequestStatus)) return next(fail('El filtro status no es válido'));
   for (const field of ['clinicId', 'medicationId', 'warehouseId']) {
-    if (req.query[field] !== undefined && !uuidRegex.test(String(req.query[field]))) return next(fail(`${field} debe ser un UUID válido`));
+    if (req.query[field] !== undefined && !isPositiveInteger(req.query[field])) return next(fail(`${field} debe ser un entero positivo`));
   }
   next();
 };

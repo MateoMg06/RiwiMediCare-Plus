@@ -95,3 +95,4 @@ export class SupplyRequestRepository {
 }
 
 export const supplyRequestRepository = new SupplyRequestRepository();
+export default supplyRequestRepository;

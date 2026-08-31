@@ -52,3 +52,4 @@ export class InventoryRepository {
 }
 
 export const inventoryRepository = new InventoryRepository();
+export default inventoryRepository;

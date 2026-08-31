@@ -3,7 +3,7 @@ import { env } from '../config/env';
 import { Role } from '../models/User';
 
 export interface AccessTokenPayload extends JwtPayload {
-  id: string;
+  id: number;
   email: string;
   role: Role;
 }
