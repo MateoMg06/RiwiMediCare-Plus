@@ -1,0 +1,193 @@
+import {
+  CreateSupplyRequestDto,
+  SupplyRequestQueryDto,
+  UpdateSupplyRequestDto,
+} from '../dto/supply-request.dto';
+import { AppError } from '../errors/AppError';
+import { SupplyRequest } from '../models';
+import { SupplyRequestStatus } from '../models/SupplyRequest';
+import { clinicRepository } from '../repositories/clinic.repository';
+import { inventoryRepository } from '../repositories/inventory.repository';
+import { medicationRepository } from '../repositories/medication.repository';
+import { supplyRequestRepository } from '../repositories/supply-request.repository';
+import { warehouseRepository } from '../repositories/warehouse.repository';
+import { getPaginationMeta } from '../utils/pagination';
+
+const transitions: Record<SupplyRequestStatus, SupplyRequestStatus[]> = {
+  [SupplyRequestStatus.PENDING]: [SupplyRequestStatus.APPROVED, SupplyRequestStatus.CANCELLED],
+  [SupplyRequestStatus.APPROVED]: [SupplyRequestStatus.DISPATCHED, SupplyRequestStatus.CANCELLED],
+  [SupplyRequestStatus.DISPATCHED]: [SupplyRequestStatus.DELIVERED],
+  [SupplyRequestStatus.DELIVERED]: [],
+  [SupplyRequestStatus.CANCELLED]: [],
+};
+
+export class SupplyRequestService {
+  async create(input: CreateSupplyRequestDto, requestedById: string) {
+    await this.assertReferences(input);
+    const id = await supplyRequestRepository.runInTransaction(async (transaction) => {
+      const inventory = await inventoryRepository.findByPair(
+        input.warehouseId,
+        input.medicationId,
+        transaction,
+        true,
+      );
+      this.assertStock(inventory?.quantity, input.quantity);
+      await inventoryRepository.update(
+        inventory!,
+        { quantity: inventory!.quantity - input.quantity },
+        transaction,
+      );
+      const request = await supplyRequestRepository.create({ ...input, requestedById }, transaction);
+      return request.id;
+    });
+    return this.getById(id);
+  }
+
+  async list(query: SupplyRequestQueryDto, activeOnly = false) {
+    const { rows, count } = await supplyRequestRepository.findAll(query, activeOnly);
+    return { data: rows, meta: getPaginationMeta(count, query.page, query.limit) };
+  }
+
+  async historyByClinic(clinicId: string, query: SupplyRequestQueryDto) {
+    if (!(await clinicRepository.findById(clinicId))) {
+      throw new AppError(404, 'Clínica no encontrada', 'CLINIC_NOT_FOUND');
+    }
+    return this.list({ ...query, clinicId });
+  }
+
+  async getById(id: string) {
+    const request = await supplyRequestRepository.findById(id);
+    if (!request) throw new AppError(404, 'Solicitud no encontrada', 'REQUEST_NOT_FOUND');
+    return request;
+  }
+
+  async update(id: string, input: UpdateSupplyRequestDto) {
+    await this.assertReferences(input);
+    await supplyRequestRepository.runInTransaction(async (transaction) => {
+      const request = await this.getForUpdate(id, transaction);
+      if (request.status !== SupplyRequestStatus.PENDING) {
+        throw new AppError(409, 'Solo se puede editar una solicitud pendiente', 'REQUEST_NOT_EDITABLE');
+      }
+
+      const targetWarehouseId = input.warehouseId ?? request.warehouseId;
+      const targetMedicationId = input.medicationId ?? request.medicationId;
+      const targetQuantity = input.quantity ?? request.quantity;
+      const oldInventory = await inventoryRepository.findByPair(
+        request.warehouseId,
+        request.medicationId,
+        transaction,
+        true,
+      );
+      if (!oldInventory) {
+        throw new AppError(409, 'El inventario reservado ya no existe', 'INVENTORY_CONFLICT');
+      }
+
+      if (targetWarehouseId === request.warehouseId && targetMedicationId === request.medicationId) {
+        const availableWithReservation = oldInventory.quantity + request.quantity;
+        this.assertStock(availableWithReservation, targetQuantity);
+        await inventoryRepository.update(
+          oldInventory,
+          { quantity: availableWithReservation - targetQuantity },
+          transaction,
+        );
+      } else {
+        const newInventory = await inventoryRepository.findByPair(
+          targetWarehouseId,
+          targetMedicationId,
+          transaction,
+          true,
+        );
+        this.assertStock(newInventory?.quantity, targetQuantity);
+        await inventoryRepository.update(
+          oldInventory,
+          { quantity: oldInventory.quantity + request.quantity },
+          transaction,
+        );
+        await inventoryRepository.update(
+          newInventory!,
+          { quantity: newInventory!.quantity - targetQuantity },
+          transaction,
+        );
+      }
+      await supplyRequestRepository.update(request, input, transaction);
+    });
+    return this.getById(id);
+  }
+
+  async updateStatus(id: string, status: SupplyRequestStatus) {
+    await supplyRequestRepository.runInTransaction(async (transaction) => {
+      const request = await this.getForUpdate(id, transaction);
+      if (!transitions[request.status].includes(status)) {
+        throw new AppError(
+          409,
+          `No se permite cambiar de ${request.status} a ${status}`,
+          'INVALID_STATUS_TRANSITION',
+        );
+      }
+      if (status === SupplyRequestStatus.CANCELLED) {
+        await this.restoreInventory(request, transaction);
+      }
+      await supplyRequestRepository.updateStatus(request, status, transaction);
+    });
+    return this.getById(id);
+  }
+
+  async delete(id: string): Promise<void> {
+    await supplyRequestRepository.runInTransaction(async (transaction) => {
+      const request = await this.getForUpdate(id, transaction);
+      if ([SupplyRequestStatus.PENDING, SupplyRequestStatus.APPROVED].includes(request.status)) {
+        await this.restoreInventory(request, transaction);
+      }
+      await supplyRequestRepository.deactivate(request, transaction);
+    });
+  }
+
+  private async assertReferences(input: UpdateSupplyRequestDto): Promise<void> {
+    if (input.clinicId && !(await clinicRepository.findById(input.clinicId))) {
+      throw new AppError(404, 'Clínica no encontrada', 'CLINIC_NOT_FOUND');
+    }
+    if (input.medicationId && !(await medicationRepository.findById(input.medicationId))) {
+      throw new AppError(404, 'Medicamento no encontrado', 'MEDICATION_NOT_FOUND');
+    }
+    if (input.warehouseId && !(await warehouseRepository.findById(input.warehouseId))) {
+      throw new AppError(404, 'Almacén no encontrado', 'WAREHOUSE_NOT_FOUND');
+    }
+  }
+
+  private assertStock(available: number | undefined, requested: number): void {
+    if (available === undefined) {
+      throw new AppError(409, 'No existe inventario para el medicamento en ese almacén', 'NO_INVENTORY');
+    }
+    if (available < requested) {
+      throw new AppError(409, 'Inventario insuficiente para la cantidad solicitada', 'INSUFFICIENT_STOCK');
+    }
+  }
+
+  private async getForUpdate(id: string, transaction: Parameters<typeof supplyRequestRepository.findForUpdate>[1]) {
+    const request = await supplyRequestRepository.findForUpdate(id, transaction);
+    if (!request) throw new AppError(404, 'Solicitud no encontrada', 'REQUEST_NOT_FOUND');
+    return request;
+  }
+
+  private async restoreInventory(
+    request: SupplyRequest,
+    transaction: Parameters<typeof inventoryRepository.findByPair>[2],
+  ): Promise<void> {
+    const inventory = await inventoryRepository.findByPair(
+      request.warehouseId,
+      request.medicationId,
+      transaction,
+      true,
+    );
+    if (!inventory) {
+      throw new AppError(409, 'No se puede restaurar un inventario inexistente', 'INVENTORY_CONFLICT');
+    }
+    await inventoryRepository.update(
+      inventory,
+      { quantity: inventory.quantity + request.quantity },
+      transaction,
+    );
+  }
+}
+
+export const supplyRequestService = new SupplyRequestService();

@@ -1,0 +1,27 @@
+import { Request, Response } from 'express';
+import { CreateClinicDto, UpdateClinicDto } from '../dto/clinic.dto';
+import { clinicService } from '../services/clinic.service';
+
+export class ClinicController {
+  static async create(req: Request, res: Response): Promise<void> {
+    res.status(201).json({ success: true, data: await clinicService.create(req.body as CreateClinicDto) });
+  }
+
+  static async list(_req: Request, res: Response): Promise<void> {
+    res.json({ success: true, data: await clinicService.list() });
+  }
+
+  static async getById(req: Request, res: Response): Promise<void> {
+    res.json({ success: true, data: await clinicService.getById(String(req.params.id)) });
+  }
+
+  static async update(req: Request, res: Response): Promise<void> {
+    const data = await clinicService.update(String(req.params.id), req.body as UpdateClinicDto);
+    res.json({ success: true, data });
+  }
+
+  static async delete(req: Request, res: Response): Promise<void> {
+    await clinicService.delete(String(req.params.id));
+    res.status(204).send();
+  }
+}

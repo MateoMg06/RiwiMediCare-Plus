@@ -22,7 +22,7 @@ export class AuthService {
     if (existing) throw new AppError(409, 'El correo ya está registrado', 'EMAIL_IN_USE');
 
     const password = await hashPassword(input.password);
-    const user = await userRepository.create({ ...input, password });
+    const user = await userRepository.create({ ...input, password, role: input.role });
     return this.buildSession(user);
   }
 

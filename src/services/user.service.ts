@@ -24,7 +24,7 @@ export class UserService {
     }
     const user = await userRepository.findById(id);
     if (!user) throw new AppError(404, 'Usuario no encontrado', 'USER_NOT_FOUND');
-    await userRepository.delete(user);
+    await userRepository.deactivate(user);
   }
 }
 

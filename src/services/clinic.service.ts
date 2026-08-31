@@ -1,0 +1,38 @@
+import { CreateClinicDto, UpdateClinicDto } from '../dto/clinic.dto';
+import { AppError } from '../errors/AppError';
+import { clinicRepository } from '../repositories/clinic.repository';
+
+export class ClinicService {
+  async create(input: CreateClinicDto) {
+    if (await clinicRepository.findByNit(input.nit)) {
+      throw new AppError(409, 'Ya existe una clínica con ese NIT', 'NIT_IN_USE');
+    }
+    return clinicRepository.create(input);
+  }
+
+  list() {
+    return clinicRepository.findAll();
+  }
+
+  async getById(id: string) {
+    const clinic = await clinicRepository.findById(id);
+    if (!clinic) throw new AppError(404, 'Clínica no encontrada', 'CLINIC_NOT_FOUND');
+    return clinic;
+  }
+
+  async update(id: string, input: UpdateClinicDto) {
+    const clinic = await this.getById(id);
+    if (input.nit && input.nit !== clinic.nit) {
+      if (await clinicRepository.findByNit(input.nit)) {
+        throw new AppError(409, 'Ya existe una clínica con ese NIT', 'NIT_IN_USE');
+      }
+    }
+    return clinicRepository.update(clinic, input);
+  }
+
+  async delete(id: string): Promise<void> {
+    await clinicRepository.deactivate(await this.getById(id));
+  }
+}
+
+export const clinicService = new ClinicService();
