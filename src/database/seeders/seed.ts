@@ -1,15 +1,27 @@
+/**
+ * Seeder de RiwiMediCare Plus
+ * ---------------------------
+ * Popula la base de datos con usuarios, clínicas, almacenes,
+ * medicamentos e inventarios listos para probar la API.
+ *
+ * Ejecutar: npm run db:seed
+ */
+
 import { sequelize } from '../../config/database';
 import { env } from '../../config/env';
-import { Category, Resource, User } from '../../models';
-import { ResourceStatus } from '../../models/Resource';
+import { Clinic, Inventory, Medication, User, Warehouse } from '../../models';
 import { Role } from '../../models/User';
 import { hashPassword } from '../../utils/password';
 
 async function seed(): Promise<void> {
   try {
+    console.log('Iniciando sincronización de la base de datos...');
     await sequelize.authenticate();
-    await sequelize.sync();
+    await sequelize.sync({ alter: true });
+    console.log('✓ Base de datos sincronizada');
 
+    // 1. CREAR USUARIOS
+    console.log('\nCreando usuarios...');
     const [admin] = await User.scope('withPassword').findOrCreate({
       where: { email: env.ADMIN_EMAIL },
       defaults: {
@@ -20,55 +32,94 @@ async function seed(): Promise<void> {
         isActive: true,
       },
     });
-
-    const [user] = await User.scope('withPassword').findOrCreate({
-      where: { email: 'user@example.com' },
+    const [manager] = await User.scope('withPassword').findOrCreate({
+      where: { email: 'manager@riwimedicare.com' },
       defaults: {
-        name: 'Usuario de prueba',
-        email: 'user@example.com',
-        password: await hashPassword('User123*'),
-        role: Role.USER,
+        name: 'Gestor de Solicitudes',
+        email: 'manager@riwimedicare.com',
+        password: await hashPassword('Manager123*'),
+        role: Role.REQUEST_MANAGER,
         isActive: true,
       },
     });
+    console.log(`✓ 2 usuarios disponibles (IDs: ${admin.id}, ${manager.id})`);
 
-    const [general] = await Category.findOrCreate({
-      where: { name: 'General' },
-      defaults: { name: 'General', description: 'Categoría adaptable al dominio de la prueba' },
-    });
-    const [premium] = await Category.findOrCreate({
-      where: { name: 'Premium' },
-      defaults: { name: 'Premium', description: 'Segunda categoría para probar relaciones' },
-    });
-
-    await Resource.findOrCreate({
-      where: { title: 'Recurso inicial', ownerId: user.id },
+    // 2. CREAR CLÍNICAS
+    console.log('\nCreando clínicas...');
+    const [clinicNorth] = await Clinic.findOrCreate({
+      where: { nit: '901001001-1' },
       defaults: {
-        title: 'Recurso inicial',
-        description: 'Cambia este recurso por Producto, Libro, Espacio, Vehículo, etc.',
-        price: 50000,
-        status: ResourceStatus.ACTIVE,
-        categoryId: general.id,
-        ownerId: user.id,
+        name: 'Clínica Riwi Norte',
+        nit: '901001001-1',
+        responsibleName: 'Laura Gómez',
+        responsibleEmail: 'laura@riwimedicare.com',
+        responsiblePhone: '3001234567',
+        address: 'Calle 80 # 45-20',
       },
     });
-    await Resource.findOrCreate({
-      where: { title: 'Recurso administrativo', ownerId: admin.id },
+    const [clinicCenter] = await Clinic.findOrCreate({
+      where: { nit: '901002002-2' },
       defaults: {
-        title: 'Recurso administrativo',
-        description: 'Dato de prueba creado por el administrador',
-        price: 100000,
-        status: ResourceStatus.INACTIVE,
-        categoryId: premium.id,
-        ownerId: admin.id,
+        name: 'Centro Médico Riwi',
+        nit: '901002002-2',
+        responsibleName: 'Carlos Pérez',
+        responsibleEmail: 'carlos@riwimedicare.com',
+        responsiblePhone: '3017654321',
+        address: 'Carrera 50 # 30-10',
       },
     });
+    console.log(`✓ 2 clínicas disponibles (IDs: ${clinicNorth.id}, ${clinicCenter.id})`);
 
-    console.log('Seed completado');
+    // 3. CREAR ALMACENES
+    console.log('\nCreando almacenes...');
+    const [mainWarehouse] = await Warehouse.findOrCreate({
+      where: { name: 'Almacén Central' },
+      defaults: { name: 'Almacén Central', location: 'Bogotá' },
+    });
+    const [northWarehouse] = await Warehouse.findOrCreate({
+      where: { name: 'Almacén Norte' },
+      defaults: { name: 'Almacén Norte', location: 'Medellín' },
+    });
+    console.log(`✓ 2 almacenes disponibles (IDs: ${mainWarehouse.id}, ${northWarehouse.id})`);
+
+    // 4. CREAR MEDICAMENTOS
+    console.log('\nCreando medicamentos...');
+    const [acetaminophen] = await Medication.findOrCreate({
+      where: { code: 'MED-001' },
+      defaults: { name: 'Acetaminofén 500 mg', code: 'MED-001', description: 'Tabletas analgésicas' },
+    });
+    const [amoxicillin] = await Medication.findOrCreate({
+      where: { code: 'MED-002' },
+      defaults: { name: 'Amoxicilina 500 mg', code: 'MED-002', description: 'Cápsulas antibióticas' },
+    });
+    const [saline] = await Medication.findOrCreate({
+      where: { code: 'MED-003' },
+      defaults: { name: 'Solución salina 500 ml', code: 'MED-003', description: 'Solución intravenosa' },
+    });
+    console.log('✓ 3 medicamentos disponibles');
+
+    // 5. CREAR INVENTARIOS
+    console.log('\nCreando inventarios...');
+    const inventories = [
+      { warehouseId: mainWarehouse.id, medicationId: acetaminophen.id, quantity: 500 },
+      { warehouseId: mainWarehouse.id, medicationId: amoxicillin.id, quantity: 250 },
+      { warehouseId: mainWarehouse.id, medicationId: saline.id, quantity: 150 },
+      { warehouseId: northWarehouse.id, medicationId: acetaminophen.id, quantity: 300 },
+      { warehouseId: northWarehouse.id, medicationId: saline.id, quantity: 100 },
+    ];
+    for (const inventory of inventories) {
+      await Inventory.findOrCreate({
+        where: { warehouseId: inventory.warehouseId, medicationId: inventory.medicationId },
+        defaults: inventory,
+      });
+    }
+    console.log('✓ 5 inventarios disponibles');
+
+    console.log('\n✅ Seeder completado exitosamente');
     console.log(`ADMIN: ${env.ADMIN_EMAIL} / ${env.ADMIN_PASSWORD}`);
-    console.log('USER: user@example.com / User123*');
+    console.log('REQUEST_MANAGER: manager@riwimedicare.com / Manager123*');
   } catch (error) {
-    console.error('Error ejecutando el seed:', error);
+    console.error('❌ Error en el seeder:', error);
     process.exitCode = 1;
   } finally {
     await sequelize.close();

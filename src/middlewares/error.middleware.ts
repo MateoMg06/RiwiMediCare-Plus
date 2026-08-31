@@ -5,6 +5,7 @@ import {
   UniqueConstraintError,
   ValidationError,
 } from 'sequelize';
+import { MulterError } from 'multer';
 import { env } from '../config/env';
 import errorhandler from '../error/errorHandler';
 
@@ -17,6 +18,14 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next): void
     res.status(error.estado).json({
       success: false,
       error: { code: error.code, message: error.message, details: error.details },
+    });
+    return;
+  }
+
+  if (error instanceof MulterError) {
+    res.status(400).json({
+      success: false,
+      error: { code: 'UPLOAD_ERROR', message: error.message },
     });
     return;
   }

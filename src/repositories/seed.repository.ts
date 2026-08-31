@@ -4,7 +4,7 @@ import { SeedFileDto } from '../dto/seed.dto';
 import { Clinic, Inventory, Medication, User, Warehouse } from '../models';
 
 export class SeedRepository {
-  import(data: SeedFileDto & { users?: Array<NonNullable<SeedFileDto['users']>[number]> }): Promise<Record<string, number>> {
+  import(data: SeedFileDto): Promise<Record<string, number>> {
     return sequelize.transaction(async (transaction) => {
       await this.saveUsers(data, transaction);
       await this.saveClinics(data, transaction);
@@ -77,3 +77,4 @@ export class SeedRepository {
 }
 
 export const seedRepository = new SeedRepository();
+export default seedRepository;

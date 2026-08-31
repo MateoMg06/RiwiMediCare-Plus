@@ -1,7 +1,7 @@
 import { SeedFileDto } from '../dto/seed.dto';
 import errorhandler from '../error/errorHandler';
 import { Role } from '../models/User';
-import { seedRepository } from '../repositories/seed.repository';
+import seedRepository from '../repositories/seed.repository';
 import { hashPassword } from '../utils/password';
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -76,3 +76,4 @@ export class SeedService {
 }
 
 export const seedService = new SeedService();
+export default seedService;

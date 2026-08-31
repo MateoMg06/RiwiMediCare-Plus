@@ -1,0 +1,35 @@
+{
+  "users": [
+    {
+      "name": "Administrador de carga",
+      "email": "upload.admin@riwimedicare.com",
+      "password": "Upload123*",
+      "role": "ADMIN"
+    }
+  ],
+  "clinics": [
+    {
+      "name": "Clínica de Ejemplo",
+      "nit": "900123456-7",
+      "responsibleName": "Responsable Ejemplo",
+      "responsibleEmail": "responsable@example.com",
+      "responsiblePhone": "3000000000",
+      "address": "Calle 1 # 2-3"
+    }
+  ],
+  "warehouses": [{ "name": "Almacén de Ejemplo", "location": "Bogotá" }],
+  "medications": [
+    {
+      "name": "Medicamento de Ejemplo",
+      "code": "MED-UPLOAD-001",
+      "description": "Dato cargado desde JSON"
+    }
+  ],
+  "inventories": [
+    {
+      "warehouseName": "Almacén de Ejemplo",
+      "medicationCode": "MED-UPLOAD-001",
+      "quantity": 100
+    }
+  ]
+}
