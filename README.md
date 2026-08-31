@@ -185,6 +185,16 @@ Important constraints and indexes:
 
 See [docs/DIAGRAMS.md](docs/DIAGRAMS.md) for the entity relationship diagram and DBML definition.
 
+## Database backup
+
+The repository includes [database/riwimedicare_plus_backup.sql](database/riwimedicare_plus_backup.sql), a plain SQL backup with the schema and seed data. To restore it into PostgreSQL, run:
+
+```bash
+cat database/riwimedicare_plus_backup.sql | psql -h localhost -p 5433 -U postgres -d riwimedicare_plus
+```
+
+The backup contains bcrypt password hashes, never plaintext passwords. Use the seed credentials documented above for manual verification.
+
 ## Docker
 
 ```bash
