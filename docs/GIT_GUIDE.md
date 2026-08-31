@@ -22,10 +22,10 @@ git switch -c feature/authentication
 
 ```text
 feat(auth): implement JWT authentication
-feat(resources): add resource CRUD
-feat(database): define model associations
+feat(requests): add supply request lifecycle
+feat(database): define medicare model associations
 docs(swagger): document API endpoints
-fix(validation): reject invalid category ids
+fix(validation): reject requests without enough stock
 chore(docker): add PostgreSQL compose service
 ```
 

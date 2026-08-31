@@ -32,7 +32,7 @@ userRouter.get('/', validatePaginationQuery, listUsers);
  *     summary: Cambia el rol de un usuario (solo ADMIN)
  *     security: [{ bearerAuth: [] }]
  *     parameters:
- *       - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+ *       - { $ref: '#/components/parameters/Id' }
  *     requestBody:
  *       required: true
  *       content:
@@ -40,7 +40,7 @@ userRouter.get('/', validatePaginationQuery, listUsers);
  *           schema:
  *             type: object
  *             required: [role]
- *             properties: { role: { type: string, enum: [ADMIN, USER] } }
+ *             properties: { role: { type: string, enum: [ADMIN, REQUEST_MANAGER] } }
  *     responses:
  *       200: { description: Rol actualizado }
  */
@@ -59,7 +59,7 @@ userRouter.patch(
  *     summary: Elimina un usuario (solo ADMIN)
  *     security: [{ bearerAuth: [] }]
  *     parameters:
- *       - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+ *       - { $ref: '#/components/parameters/Id' }
  *     responses:
  *       204: { description: Usuario eliminado }
  */

@@ -26,7 +26,7 @@ const seedRouter = Router();
  *               file: { type: string, format: binary }
  *     responses:
  *       201: { description: Datos cargados correctamente }
- *       400: { description: Archivo ausente, inválido o mayor de 1 MB }
+ *       400: { description: "Archivo ausente, inválido o mayor de 1 MB" }
  *       401: { description: Token ausente o inválido }
  *       403: { description: Se requiere rol ADMIN }
  */

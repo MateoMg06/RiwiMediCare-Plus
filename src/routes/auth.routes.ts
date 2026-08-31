@@ -10,12 +10,12 @@ export const authRouter = Router();
  * /auth/register:
  *   post:
  *     tags: [Auth]
- *     summary: Registra un usuario con rol USER
+ *     summary: Registra un usuario con el rol seleccionado
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
- *           schema: { $ref: '#/components/schemas/Register' }
+ *           schema: { $ref: '#/components/schemas/RegisterInput' }
  *     responses:
  *       201: { description: Usuario creado y token emitido }
  *       400: { description: Datos inválidos }
@@ -33,7 +33,7 @@ authRouter.post('/register', validateRegister, register);
  *       required: true
  *       content:
  *         application/json:
- *           schema: { $ref: '#/components/schemas/Login' }
+ *           schema: { $ref: '#/components/schemas/LoginInput' }
  *     responses:
  *       200: { description: Sesión iniciada }
  *       401: { description: Credenciales incorrectas }

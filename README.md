@@ -1,769 +1,217 @@
-# 🏥 RiwiMediCare Plus API
+# RiwiMediCare Plus API
 
-REST API developed for **RiwiMediCare Plus**, a company dedicated to the distribution of medicines and medical supplies.
+API REST para administrar clínicas, almacenes, medicamentos, inventarios y solicitudes de abastecimiento.
 
-The system manages clinics, warehouses, medicines, inventory, and medical supply requests while providing authentication through JSON Web Tokens (JWT), role-based authorization, business validations, and request traceability.
+- Coder: Mateo Mercado
+- Clan: Cohorte 5
+- Repositorio: https://github.com/MateoMg06/RiwiMediCare-Plus
 
----
+## Tecnologías
 
-## 👨‍💻 Project Information
+Node.js 20, Express 5, TypeScript estricto, PostgreSQL, Sequelize 6, JWT, bcrypt, Multer, Swagger/JSDoc, Docker y Git.
 
-**Coder:** Mateo Mercado  
-**Route:** Node-jest
-
-**GitHub Repository:**  
-https://github.com/MateoMg06/RiwiMediCare-Plus
-
----
-
-## 📋 Project Description
-
-RiwiMediCare Plus requires a centralized system to manage supply requests submitted by its clinics and healthcare centers.
-
-The API allows the organization to:
-
-- Register users.
-- Authenticate users.
-- Manage clinics.
-- Manage warehouses.
-- Manage medicines.
-- Manage medicine inventory.
-- Create supply requests.
-- Assign requests to warehouses.
-- Update request statuses.
-- Retrieve active requests.
-- Retrieve request history by clinic.
-- Load initial data from JSON files.
-- Control access through user roles.
-- Perform logical deletion of records.
-
----
-
-# 🛠️ Technologies
-
-The project was developed using:
-
-- Node.js
-- Express.js
-- TypeScript
-- PostgreSQL
-- Sequelize ORM
-- JSON Web Token (JWT)
-- bcrypt
-- Multer
-- Swagger / OpenAPI
-- Swagger JSDoc
-- Docker
-- Docker Compose
-- Git
-- GitFlow
-
----
-
-# 🏗️ Architecture
-
-The application follows a layered architecture focused on separation of responsibilities.
+## Arquitectura
 
 ```text
-HTTP Request
-     │
-     ▼
-   Routes
-     │
-     ▼
- Middlewares
-     │
-     ▼
- Controllers
-     │
-     ▼
-  Services
-     │
-     ▼
-Repositories
-     │
-     ▼
-   Models
-     │
-     ▼
- Sequelize
-     │
-     ▼
-PostgreSQL
+Routes → Middlewares → Controllers → Services → Repositories → Sequelize → PostgreSQL
 ```
-
-DTOs are used to define and type the data transferred between the different application layers.
-
----
-
-# 📁 Project Structure
 
 ```text
 src/
-│
-├── config/
-│   ├── database.ts
-│   ├── env.ts
-│   └── swagger.ts
-│
-├── controllers/
-│
-├── database/
-│   └── seeders/
-│
-├── dtos/
-│
-├── middlewares/
-│   ├── auth.middleware.ts
-│   ├── role.middleware.ts
-│   └── error.middleware.ts
-│
-├── models/
-│
-├── repositories/
-│
-├── routes/
-│
-├── services/
-│
-├── types/
-│
-├── utils/
-│
-├── index.ts
-└── server.ts
+├── config/          # Entorno y conexión PostgreSQL
+├── controllers/     # Entrada y salida HTTP
+├── database/seeders # Seeder y JSON de ejemplo
+├── docs/            # Configuración OpenAPI
+├── dto/             # Tipos de entrada
+├── error/           # Error HTTP controlado
+├── middlewares/     # JWT, roles, validación, Multer y errores
+├── models/          # Modelos y asociaciones Sequelize
+├── repositories/    # Consultas a la base de datos
+├── routes/          # Endpoints y JSDoc OpenAPI
+├── services/        # Reglas de negocio
+└── utils/           # JWT, contraseñas y paginación
 ```
 
-## Layer Responsibilities
+## Roles
 
-### Routes
+- `ADMIN`: administra usuarios, clínicas, almacenes, medicamentos, inventarios y solicitudes.
+- `REQUEST_MANAGER`: crea solicitudes, cambia sus estados y consulta la información necesaria.
 
-Define the API endpoints and connect the required middlewares with their corresponding controllers.
+El registro permite seleccionar cualquiera de los dos roles, como exige el enunciado. Login y registro son públicos; las rutas del dominio requieren JWT.
 
-### Middlewares
+## Instalación local
 
-Handle cross-cutting concerns such as:
-
-- JWT authentication.
-- Role authorization.
-- Request validation.
-- Business-related request validations.
-- Error handling.
-
-### Controllers
-
-Receive HTTP requests, call the appropriate services, and return HTTP responses.
-
-Controllers should not contain database access logic.
-
-### Services
-
-Contain the main business rules of the application.
-
-Examples include:
-
-- Checking inventory availability.
-- Preventing duplicated clinic NITs.
-- Validating request quantities.
-- Validating request status transitions.
-
-### Repositories
-
-Provide access to the database through Sequelize.
-
-Repositories isolate database queries from the business logic.
-
-### Models
-
-Represent PostgreSQL entities, fields, constraints, and relationships using Sequelize.
-
-### DTOs
-
-Data Transfer Objects define the expected structure of input and output data.
-
-DTOs help maintain strong typing and prevent exposing unnecessary or sensitive information.
-
----
-
-# 👥 User Roles
-
-The system provides two roles:
-
-```text
-ADMIN
-REQUEST_MANAGER
-```
-
-## ADMIN
-
-Administrators have access to every endpoint available in the application.
-
-They can perform complete CRUD operations for:
-
-- Clinics.
-- Warehouses.
-- Medicines.
-- Supply requests.
-
-Administrators can also perform any operation available to Request Managers.
-
-## REQUEST_MANAGER
-
-Request Managers can:
-
-- Create supply requests.
-- Update the status of an existing request.
-- Retrieve registered requests.
-- Retrieve request history.
-
-Authenticated users can retrieve:
-
-- Active requests.
-- Request history by clinic.
-
----
-
-# 🔐 Authentication
-
-Authentication is implemented using **JSON Web Token (JWT)**.
-
-After a successful login, the API generates an access token.
-
-The token must be sent through the `Authorization` HTTP header when accessing protected endpoints.
-
-```http
-Authorization: Bearer YOUR_TOKEN
-```
-
-Example:
-
-```http
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-```
-
-The JWT payload contains the information required to identify the authenticated user and their role.
-
----
-
-# 📝 User Registration
-
-The registration endpoint allows users to select one of the available roles:
-
-```text
-ADMIN
-REQUEST_MANAGER
-```
-
-Example request:
-
-```json
-{
-  "name": "Administrator",
-  "email": "admin@example.com",
-  "password": "Admin123*",
-  "role": "ADMIN"
-}
-```
-
-For the purpose of this project, registration does not require previous authentication and users are allowed to select their role during registration.
-
----
-
-# 🔑 Login
-
-Example request:
-
-```json
-{
-  "email": "admin@example.com",
-  "password": "Admin123*"
-}
-```
-
-Example response:
-
-```json
-{
-  "message": "Login successful",
-  "data": {
-    "token": "JWT_TOKEN",
-    "user": {
-      "id": 1,
-      "name": "Administrator",
-      "email": "admin@example.com",
-      "role": "ADMIN"
-    }
-  }
-}
-```
-
-The returned token must be used to access protected resources.
-
----
-
-# 💊 Business Rules
-
-The application implements several validations to guarantee data integrity.
-
-## Clinics
-
-Two clinics cannot be registered using the same NIT.
-
-The clinic NIT must uniquely identify each clinic.
-
-## Medicines
-
-A supply request can only reference an existing medicine.
-
-## Warehouses
-
-A supply request must reference an existing warehouse.
-
-The selected warehouse must contain enough inventory of the requested medicine.
-
-## Supply Requests
-
-Before creating a supply request, the application validates:
-
-- The clinic exists.
-- The medicine exists.
-- The warehouse exists.
-- The requested quantity is greater than zero.
-- The warehouse has enough medicine inventory.
-- The initial request status is valid.
-
-A request cannot be created when the selected warehouse does not have enough inventory.
-
-## Request Status
-
-Only statuses supported by the application's business rules are accepted.
-
-A request cannot be updated using an invalid status.
-
-## Logical Deletion
-
-Records that require deletion are not physically removed from the database.
-
-Instead, their state is modified to mark them as deleted or inactive.
-
-This preserves historical information and improves data traceability.
-
----
-
-# 📦 Initial Data Loading with JSON and Multer
-
-The application provides an endpoint that loads initial data from JSON files using **Multer**.
-
-The initial data includes:
-
-- Users.
-- Clinics.
-- Warehouses.
-- Medicines.
-
-The endpoint works as the application's data seeding mechanism and makes it possible to quickly populate the database with test data.
-
-The request must use:
-
-```text
-multipart/form-data
-```
-
-Example:
-
-```text
-POST /api/seeders/upload
-```
-
-Form field:
-
-```text
-file
-```
-
-Example file:
-
-```text
-seed-data.json
-```
-
-> The exact endpoint and JSON structure must match the implementation documented in Swagger.
-
----
-
-# ⚙️ Environment Variables
-
-Create a `.env` file in the project root.
-
-You can use `.env.example` as a reference.
-
-Example:
-
-```env
-NODE_ENV=development
-
-PORT=3000
-
-DB_HOST=db
-DB_PORT=5432
-DB_NAME=riwimedicare
-DB_USER=postgres
-DB_PASSWORD=postgres
-
-JWT_SECRET=change-this-secret
-JWT_EXPIRES_IN=1h
-```
-
-The `.env` file contains sensitive configuration and must **not** be committed to Git.
-
----
-
-# 📥 Installation
-
-## 1. Clone the repository
+Requisitos: Node.js 20+ y PostgreSQL.
 
 ```bash
 git clone https://github.com/MateoMg06/RiwiMediCare-Plus.git
-```
-
-## 2. Enter the project directory
-
-```bash
 cd RiwiMediCare-Plus
-```
-
-## 3. Install dependencies
-
-```bash
 npm install
-```
-
-## 4. Create the environment file
-
-```bash
 cp .env.example .env
-```
-
-Configure the environment variables according to your local PostgreSQL configuration.
-
----
-
-# ▶️ Running the Project
-
-## Development Mode
-
-```bash
 npm run dev
 ```
 
-The API will be available at:
+La API usa `http://localhost:3000/api` y Swagger UI está disponible en `http://localhost:3000/api/docs`.
+
+## Variables de entorno
+
+```env
+NODE_ENV=development
+PORT=3000
+API_PREFIX=/api
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+POSTGRES_DB=riwimedicare_plus
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+DB_LOGGING=false
+DB_SYNC=true
+JWT_SECRET=replace-with-a-long-random-secret-of-at-least-32-characters
+JWT_EXPIRES_IN=4h
+BCRYPT_ROUNDS=10
+CORS_ORIGIN=*
+ADMIN_NAME=Administrador
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=Admin123*
+```
+
+No publiques `.env` ni uses las credenciales de ejemplo en producción.
+
+## Scripts
+
+| Comando | Descripción |
+| --- | --- |
+| `npm run dev` | Ejecuta la API con recarga automática |
+| `npm run typecheck` | Valida TypeScript sin generar archivos |
+| `npm run build` | Compila en `dist/` |
+| `npm start` | Ejecuta la compilación |
+| `npm run db:seed` | Carga los datos iniciales |
+
+## Datos iniciales
+
+### Script local
+
+Con PostgreSQL disponible y `.env` configurado:
+
+```bash
+npm run db:seed
+```
+
+Credenciales creadas:
+
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| ADMIN | `admin@example.com` | `Admin123*` |
+| REQUEST_MANAGER | `manager@riwimedicare.com` | `Manager123*` |
+
+Los valores del administrador pueden cambiarse con `ADMIN_NAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
+
+### Endpoint con Multer
+
+1. Inicia sesión como `ADMIN`.
+2. Abre Swagger y autoriza el JWT.
+3. Ejecuta `POST /api/seed/upload` como `multipart/form-data`.
+4. Adjunta [seed-data.example.json](src/database/seeders/seed-data.example.json) en el campo `file`.
+
+El archivo admite las colecciones `users`, `clinics`, `warehouses`, `medications` e `inventories`. Los inventarios relacionan datos mediante `warehouseName` y `medicationCode`.
+
+## Endpoints
+
+Todas las rutas mostradas tienen el prefijo `/api`.
+
+| Método | Ruta | Acceso |
+| --- | --- | --- |
+| POST | `/auth/register` | Público |
+| POST | `/auth/login` | Público |
+| GET | `/auth/me` | Autenticado |
+| GET | `/users` | ADMIN |
+| PATCH | `/users/:id/role` | ADMIN |
+| DELETE | `/users/:id` | ADMIN |
+| GET | `/clinics`, `/clinics/:id` | Autenticado |
+| POST/PATCH/DELETE | `/clinics` / `/clinics/:id` | ADMIN |
+| GET | `/warehouses`, `/warehouses/:id` | Autenticado |
+| POST/PATCH/DELETE | `/warehouses` / `/warehouses/:id` | ADMIN |
+| GET | `/medications`, `/medications/:id` | Autenticado |
+| POST/PATCH/DELETE | `/medications` / `/medications/:id` | ADMIN |
+| GET | `/inventories`, `/inventories/:id` | Autenticado |
+| POST/PATCH/DELETE | `/inventories` / `/inventories/:id` | ADMIN |
+| GET | `/supply-requests` | Autenticado |
+| GET | `/supply-requests/active` | Autenticado |
+| GET | `/supply-requests/clinic/:clinicId/history` | Autenticado |
+| GET | `/supply-requests/:id` | Autenticado |
+| POST | `/supply-requests` | ADMIN, REQUEST_MANAGER |
+| PATCH | `/supply-requests/:id/status` | ADMIN, REQUEST_MANAGER |
+| PATCH/DELETE | `/supply-requests/:id` | ADMIN |
+| POST | `/seed/upload` | ADMIN |
+
+Swagger documenta cuerpos, parámetros, filtros, ejemplos y respuestas de error.
+
+## Reglas de negocio
+
+- No se repiten clínicas por NIT, medicamentos por código ni inventarios por almacén/medicamento.
+- Las cantidades solicitadas son enteros mayores que cero.
+- Crear una solicitud exige clínica, almacén, medicamento e inventario activos.
+- El inventario se reserva dentro de una transacción al crear la solicitud.
+- Cancelar una solicitud antes del despacho restaura el inventario.
+- Transiciones permitidas:
 
 ```text
-http://localhost:3000
+PENDING → APPROVED → DISPATCHED → DELIVERED
+    └──────────────→ CANCELLED
 ```
 
-## Compile TypeScript
+- Las eliminaciones son lógicas mediante `isActive`.
+- Los errores esperados usan estados `400`, `401`, `403`, `404` y `409`.
+
+## Docker
 
 ```bash
-npm run build
-```
-
-The compiled JavaScript files will be generated inside:
-
-```text
-dist/
-```
-
-## Production Mode
-
-```bash
-npm start
-```
-
----
-
-# 🐳 Docker
-
-The project includes Docker support through:
-
-```text
-Dockerfile
-docker-compose.yml
-```
-
-Docker Compose provides:
-
-- Node.js API container.
-- PostgreSQL container.
-- Persistent PostgreSQL volume.
-- Internal communication between the API and database.
-
-## Build and Start the Containers
-
-```bash
-docker compose up -d --build
-```
-
-## Check Container Status
-
-```bash
-docker compose ps
-```
-
-## View API Logs
-
-```bash
+cp .env.example .env
+docker compose up --build -d
 docker compose logs -f api
 ```
 
-## Stop Containers
+La API se publica en `localhost:3000` y PostgreSQL en `localhost:5436`. Dentro de la red Docker, la API se conecta a `db:5432`.
+
+Ejecutar el seeder dentro del contenedor:
+
+```bash
+docker compose exec api node dist/src/database/seeders/seed.js
+```
+
+Detener sin borrar los datos:
 
 ```bash
 docker compose down
 ```
 
-## Stop Containers and Delete Volumes
+Para eliminar también el volumen PostgreSQL:
 
 ```bash
 docker compose down -v
 ```
 
----
+## Swagger
 
-# 🗄️ PostgreSQL and Docker
+1. Abre `http://localhost:3000/api/docs`.
+2. Ejecuta `/auth/login`.
+3. Copia el token de la respuesta.
+4. Pulsa **Authorize** e ingresa el token.
+5. Prueba las rutas protegidas desde la misma interfaz.
 
-Inside Docker, the API communicates directly with the PostgreSQL service.
+La especificación JSON está disponible en `http://localhost:3000/api/docs.json`.
 
-```env
-DB_HOST=db
-DB_PORT=5432
-```
+## GitFlow
 
-If PostgreSQL is exposed using:
+Ramas utilizadas: `main`, `develop`, `feature/*`, `refactor/*` y `docs/*`. Los commits siguen Conventional Commits.
 
-```yaml
-ports:
-  - '5433:5432'
-```
-
-PostgreSQL can be accessed from the host machine using:
-
-```text
-localhost:5433
-```
-
-while the API container continues communicating internally through:
-
-```text
-db:5432
-```
-
----
-
-# 🌱 Loading Test Data
-
-Initial test data must be loaded through the JSON upload endpoint implemented with Multer.
-
-Start the application and send the JSON file using:
-
-```text
-multipart/form-data
-```
-
-Example:
-
-```text
-POST /api/seeders/upload
-```
-
-with:
-
-```text
-file = seed-data.json
-```
-
-The uploaded JSON data is processed and inserted into PostgreSQL through the application.
-
-The seed data should include:
-
-```text
-Users
-Clinics
-Warehouses
-Medicines
-```
-
-Check the Swagger documentation for the exact endpoint, required JSON structure, and expected responses.
-
----
-
-# 📚 Swagger Documentation
-
-The API is documented using **Swagger/OpenAPI and JSDoc**.
-
-After starting the application, Swagger UI is available at:
-
-```text
-http://localhost:3000/api/docs
-```
-
-The documentation includes:
-
-- HTTP methods.
-- Endpoint paths.
-- Endpoint descriptions.
-- Parameters.
-- Request bodies.
-- Response codes.
-- Request examples.
-- Response examples.
-- JWT authentication requirements.
-
-## Using JWT in Swagger
-
-1. Register a user.
-2. Log in.
-3. Copy the returned JWT.
-4. Open Swagger UI.
-5. Click **Authorize**.
-6. Enter the JWT.
-7. Execute the protected endpoints.
-
----
-
-# 🌱 GitFlow
-
-The project follows a GitFlow-based branching strategy.
-
-Main branches:
-
-```text
-main
-develop
-feature/*
-```
-
-## Creating a Feature
-
-Start from `develop`:
+Antes de entregar:
 
 ```bash
-git checkout develop
-git pull
-git checkout -b feature/feature-name
+npm run typecheck
+npm run build
+git status
+git log --oneline --decorate -10
 ```
 
-Example:
-
-```bash
-git checkout -b feature/clinics-crud
-```
-
-After completing the feature:
-
-```bash
-git add .
-git commit -m "feat: add clinics crud"
-git push -u origin feature/clinics-crud
-```
-
----
-
-# 📝 Conventional Commits
-
-The repository follows the Conventional Commits convention.
-
-Examples:
-
-```text
-feat: add user authentication
-
-feat: add clinics crud
-
-feat: add warehouse management
-
-feat: add medicine inventory
-
-feat: add supply requests
-
-feat: add json seeder endpoint
-
-fix: prevent duplicated clinic nit
-
-fix: validate warehouse inventory
-
-fix: reject invalid request quantity
-
-docs: document supply request endpoints
-
-refactor: improve request validation
-
-chore: configure docker environment
-```
-
----
-
-# 📖 JSDoc
-
-Source code uses JSDoc-style comments where documentation is required.
-
-Example:
-
-```ts
-/**
- * Creates a new supply request.
- *
- * @param requestData - Information required to create the request.
- * @returns The created supply request.
- */
-```
-
-Swagger JSDoc is used to keep endpoint documentation synchronized with the API implementation.
-
----
-
-# 🔒 Security
-
-The API applies several security practices:
-
-- Password hashing using bcrypt.
-- JWT authentication.
-- Role-based authorization.
-- Protected API endpoints.
-- Environment variables for sensitive configuration.
-- DTOs for controlling input and output data.
-- Business-rule validation.
-- Centralized error handling.
-- Logical deletion.
-- Validation of resource existence.
-- Inventory availability validation.
-
-Passwords and other sensitive information are never returned in API responses.
-
----
-
-# 📌 General Requirements
-
-- Node.js 18 or newer.
-- TypeScript is mandatory.
-- PostgreSQL is used as the relational database.
-- Sequelize is used as the ORM.
-- JWT is used for authentication.
-- Responsibilities are separated between application layers.
-- Variables, functions, methods, classes, properties, and interfaces use proper TypeScript typing.
-- Variables, interfaces, and classes use descriptive names.
-- Duplicated code is avoided.
-- Commented-out source code is not included in the final project.
-- Swagger documentation remains synchronized with the API implementation.
-
----
-
-# 👨‍💻 Author
-
-**Mateo Mercado**
-
-Developed as part of the **Module 5.2 Node.js Performance Assessment**.
-
-GitHub Repository:
-
-https://github.com/MateoMg06/RiwiMediCare-Plus
+Los diagramas de arquitectura y base de datos están en [docs/DIAGRAMS.md](docs/DIAGRAMS.md).
