@@ -190,15 +190,15 @@ See [docs/DIAGRAMS.md](docs/DIAGRAMS.md) for the entity relationship diagram and
 ```bash
 cp .env.example .env
 docker compose up --build -d
-docker compose logs -f api
+docker compose logs -f app
 ```
 
-The API is exposed on `localhost:3000`, and PostgreSQL is exposed on `localhost:5436`. Inside Docker, the API connects to `db:5432` through the internal network.
+The API is exposed on `localhost:3000`, and PostgreSQL is exposed on `localhost:5433`. Inside Docker, the API connects to `db:5432` through the internal network.
 
 Run the seeder inside the API container:
 
 ```bash
-docker compose exec api node dist/src/database/seeders/seed.js
+docker compose exec app node dist/src/database/seeders/seed.js
 ```
 
 Stop the containers without deleting PostgreSQL data:
