@@ -6,6 +6,7 @@ import {
   UpdateSupplyRequestStatusDto,
 } from '../dto/supply-request.dto';
 import { SupplyRequestStatus } from '../models/SupplyRequest';
+import { getAuthenticatedUser } from '../middlewares/auth.middleware';
 import supplyRequestService from '../services/supply-request.service';
 
 const getQuery = (req: Request): SupplyRequestQueryDto => ({
@@ -19,7 +20,8 @@ const getQuery = (req: Request): SupplyRequestQueryDto => ({
 
 export const createSupplyRequest = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const request = await supplyRequestService.create(req.body as CreateSupplyRequestDto, req.auth!.id);
+    const requestedById = getAuthenticatedUser(req).id;
+    const request = await supplyRequestService.create(req.body as CreateSupplyRequestDto, requestedById);
     res.status(201).json({ success: true, data: request });
   } catch (error) {
     next(error);

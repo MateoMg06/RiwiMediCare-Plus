@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { LoginDto, RegisterDto } from '../dto/auth.dto';
+import { getAuthenticatedUser } from '../middlewares/auth.middleware';
 import authService from '../services/auth.service';
 
 export const register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -22,7 +23,7 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
 
 export const getProfile = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const user = await authService.me(req.auth!.id);
+    const user = await authService.me(getAuthenticatedUser(req).id);
     res.status(200).json({ success: true, data: user });
   } catch (error) {
     next(error);
